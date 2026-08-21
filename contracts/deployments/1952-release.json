@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "chainId": 1952,
+  "state": "candidate-locked",
+  "manifest": "1952-production.json",
+  "manifestSha256": "7fdec066284d2eb50994a9046ca6963c4f7740339b6535b1871bbc69e8a9cd4a"
+}

@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    # This workflow is CI, testing, security and release validation only. It is
+    # not a market runtime, keeper, poster, oracle or state store, and it runs
+    # on a standard GitHub-hosted runner with no production infrastructure.
+    #
+    # No service containers: the public tree is a client and verification
+    # distribution, so its typecheck, guard and test suites are deterministic
+    # and need neither a database nor a model-provider credential. Nothing here
+    # depends on a production database or a real model key.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: No fabricated data on any served path
+        run: pnpm run guard
+
+      - name: Test
+        run: pnpm test
+
+  contracts:
+    name: Foundry
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Verify vendored forge-std boundary
+        working-directory: contracts
+        run: |
+          test -f lib/forge-std/src/Test.sol
+          test ! -d lib/forge-std/test
+
+      - name: Build
+        working-directory: contracts
+        run: forge build --sizes --skip test --skip script -j 2
+
+      - name: Test
+        working-directory: contracts
+        run: |
+          mapfile -t tests < <(
+            find test -maxdepth 1 -type f -name '*.t.sol' ! -name 'Base.t.sol' \
+              | LC_ALL=C sort
+          )
+          test "${#tests[@]}" -eq 25
+          for test_file in "${tests[@]}"; do
+            echo "::group::$test_file"
+            forge test --match-path "$test_file" -vv -j 2
+            echo "::endgroup::"
+          done

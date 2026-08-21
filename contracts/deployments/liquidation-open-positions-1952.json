@@ -1,0 +1,31 @@
+{
+  "note": "Recorded by contracts/scripts/liquidation-verify.mjs. Every field is an eth_call against the deployed ClearingHouse at atBlock -- no API, no UI. api-server/src/lib/liquidation.recorded-parity.test.ts and app/src/lib/position-display.test.ts must reproduce liquidationPriceE8 from the other fields with no network.",
+  "chainId": 1952,
+  "atBlock": 38725506,
+  "clearingHouse": "0x4F470bb282f4d31c8071D6Ec05C6bfE47E79181C",
+  "recordedAt": "2026-08-20T00:05:47.071Z",
+  "positions": [
+    {
+      "id": "6",
+      "owner": "0xEa01946282AB374fca21242bBCC43f5f0C51FA6b",
+      "symbol": "NVDA",
+      "side": "LONG",
+      "sizeE6": "1000000",
+      "collateralE6": "1000000",
+      "unitsE6": "4412",
+      "entryPriceE8": "22663773000",
+      "entryFundingMilliBpsSec": "351930",
+      "markE8": "21871000000",
+      "pendingCumFundingMilliBpsSec": "90034760",
+      "maintenanceMarginBps": 125,
+      "liqFeeBps": 25,
+      "maintenanceMarginE6": "12500",
+      "fundingOwedE6": "2492",
+      "equityE6": "962456",
+      "liquidationPriceE8": "339823209",
+      "openedAt": "1786976484"
+    }
+  ],
+  "deploymentStatus": "superseded",
+  "supersededNote": "Recorded against the clearing house at 0x4F470bb282f4d31c8071D6Ec05C6bfE47E79181C, superseded on 2026-08-20 by 0x256CF2fBaF0ad5412f8ac8aB405D2af8834Bf8D5. These readings remain valid evidence for the block they name and are still the fixture for display parity tests; they are NOT current protocol state."
+}

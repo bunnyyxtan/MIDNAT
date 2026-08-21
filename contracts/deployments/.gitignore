@@ -1,0 +1,6 @@
+# Local rehearsal manifests are disposable; public-chain manifests are not.
+# Anything deployed to a real chain must be committed so the repo remains the
+# single source of truth for addresses and deployment blocks.
+31337*.json
+1337*.json
+guard-*.json

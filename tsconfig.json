@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/db"
+    },
+    {
+      "path": "./packages/api-client-react"
+    },
+    {
+      "path": "./packages/api-zod"
+    },
+    {
+      "path": "./packages/openrouter-ai"
+    },
+    {
+      "path": "./packages/intelligence-core"
+    },
+    {
+      "path": "./packages/protocol-math"
+    },
+    {
+      "path": "./packages/protocol-client"
+    },
+    {
+      "path": "./packages/desk-chips"
+    }
+  ]
+}

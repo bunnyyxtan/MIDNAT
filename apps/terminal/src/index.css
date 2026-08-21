@@ -1,0 +1,1329 @@
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-surface: hsl(var(--surface));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-accent-bright: hsl(var(--accent-bright));
+
+  --color-long: hsl(var(--long));
+  --color-long-foreground: hsl(var(--long-foreground));
+  --color-short: hsl(var(--short));
+  --color-short-foreground: hsl(var(--short-foreground));
+  --color-warn: hsl(var(--warn));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* LIGHT MODE: "Morning Desk" (MIDNAT app contract: apps/terminal/DESIGN.md) */
+:root {
+  --button-outline: rgba(1, 50, 32, 0.1);
+  --badge-outline: rgba(1, 50, 32, 0.05);
+
+  --opaque-button-border-intensity: -8;
+
+  --elevate-1: rgba(1, 50, 32, 0.035);
+  --elevate-2: rgba(1, 50, 32, 0.09);
+
+  --background: 151 42% 95%;
+  --foreground: 158 60% 9%;
+  --border: 151 22% 84%;
+
+  --surface: 0 0% 100%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 158 60% 9%;
+  --card-border: 151 20% 88%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 158 60% 9%;
+  --sidebar-border: 155 16% 88%;
+  --sidebar-primary: 158 84% 22%;
+  --sidebar-primary-foreground: 150 40% 98%;
+  --sidebar-accent: 152 22% 94%;
+  --sidebar-accent-foreground: 158 60% 9%;
+  --sidebar-ring: 158 84% 22%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 158 60% 9%;
+  --popover-border: 155 16% 88%;
+
+  --primary: 158 84% 22%;
+  --primary-foreground: 150 40% 98%;
+
+  --secondary: 151 30% 90%;
+  --secondary-foreground: 158 60% 12%;
+
+  --muted: 151 28% 91%;
+  --muted-foreground: 155 14% 37%;
+
+  --accent: 151 30% 90%;
+  --accent-foreground: 158 60% 12%;
+
+  --accent-bright: 149 47% 40%;
+
+  --long: 145 70% 32%;
+  --long-foreground: 150 40% 98%;
+  --short: 0 68% 46%;
+  --short-foreground: 0 0% 98%;
+  --warn: 36 90% 40%;
+
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 98%;
+
+  --input: 151 20% 76%;
+  --ring: 158 84% 22%;
+
+  --chart-1: 145 70% 32%;
+  --chart-2: 158 84% 22%;
+  --chart-3: 36 90% 40%;
+  --chart-4: 0 68% 46%;
+  --chart-5: 156 12% 40%;
+
+  --selection: 167 50% 84%;
+  --selection-foreground: 158 96% 10%;
+
+  --glass: 150 50% 98%;
+  --glass-border: 152 28% 76%;
+
+  /* --- Overlay glass system (Morning Desk). See the .glass-modal block for
+     the law these values serve: an overlay has live terminal content sliding
+     underneath it and has to hide it, which is a different job from a pane
+     sitting on quiet paper. --- */
+
+  /* 1. The scrim. Deactivates the terminal without erasing it. */
+  --glass-overlay-backdrop: hsl(158 24% 18% / 0.44);
+  --glass-overlay-backdrop-filter: blur(6px) saturate(0.85);
+
+  /* 2. The body. Dense enough that the page behind arrives as colour, never
+     as words -- with the blur off, not merely with it on. */
+  --glass-surface-strong-top: hsl(151 46% 98.8% / 0.968);
+  --glass-surface-strong-bottom: hsl(150 28% 94.5% / 0.955);
+  --glass-surface-strong-filter: blur(26px) saturate(125%);
+  --glass-surface-strong-fallback-top: hsl(151 46% 98.8%);
+  --glass-surface-strong-fallback-bottom: hsl(150 28% 94%);
+
+  /* Compact overlays (popovers, chart controls): same law, smaller radius. */
+  --glass-surface-pop: hsl(0 0% 100% / 0.972);
+  --glass-surface-pop-filter: blur(18px) saturate(120%);
+  --glass-surface-pop-fallback: hsl(0 0% 100%);
+
+  /* 3. The specular. One soft diagonal, static. */
+  --glass-sheen-strong: hsl(0 0% 100% / 0.5);
+  --glass-sheen-mid: hsl(0 0% 100% / 0.16);
+
+  /* 4. The rim and the drop. Two-tone, restrained: a terminal, not a toy. */
+  --glass-rim-top: hsl(0 0% 100% / 1);
+  --glass-rim-bottom: hsl(155 26% 68% / 0.6);
+  --glass-shadow-strong:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 4px 16px 0 hsl(158 50% 12% / 0.1),
+    0 18px 60px -14px hsl(158 60% 9% / 0.34);
+  --glass-shadow-pop:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.9),
+    0 2px 8px 0 hsl(158 50% 12% / 0.08),
+    0 12px 34px -16px hsl(158 60% 9% / 0.3);
+
+  /* 5. Rows and wells sitting ON an overlay. Hierarchy, not another pane. */
+  --glass-row: hsl(150 26% 96.5% / 0.86);
+  --glass-row-hover: hsl(150 30% 93.5% / 0.95);
+  --glass-row-line: hsl(152 22% 78% / 0.65);
+
+  --app-font-sans: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 0.625rem;
+  --shadow-2xs: 0px 1px 2px 0px hsl(158 60% 9% / 0.04);
+  --shadow-xs: 0px 1px 2px 0px hsl(158 60% 9% / 0.05);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(158 60% 9% / 0.05),
+    0px 1px 3px -1px hsl(158 60% 9% / 0.06);
+  --shadow:
+    0px 1px 2px 0px hsl(158 60% 9% / 0.05),
+    0px 2px 4px -1px hsl(158 60% 9% / 0.06);
+  --shadow-md:
+    0px 2px 4px -1px hsl(158 60% 9% / 0.06),
+    0px 4px 8px -2px hsl(158 60% 9% / 0.07);
+  --shadow-lg:
+    0px 4px 8px -2px hsl(158 60% 9% / 0.07),
+    0px 8px 20px -6px hsl(158 60% 9% / 0.1);
+  --shadow-xl:
+    0px 8px 16px -4px hsl(158 60% 9% / 0.09),
+    0px 16px 32px -8px hsl(158 60% 9% / 0.12);
+  --shadow-2xl: 0px 24px 48px -12px hsl(158 60% 9% / 0.16);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  /* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) /
+      alpha
+  );
+
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s
+      calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+}
+
+/* DARK MODE: "Night Desk" (default) */
+.dark {
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+
+  --opaque-button-border-intensity: 9;
+
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+
+  --background: 162 16% 5%;
+  --foreground: 150 14% 93%;
+  --border: 158 9% 14%;
+
+  --surface: 158 10% 6.5%;
+
+  --card: 158 9% 8.5%;
+  --card-foreground: 150 14% 93%;
+  --card-border: 158 9% 13%;
+
+  --sidebar: 158 10% 6.5%;
+  --sidebar-foreground: 150 14% 93%;
+  --sidebar-border: 158 9% 14%;
+  --sidebar-primary: 149 47% 44%;
+  --sidebar-primary-foreground: 160 20% 3%;
+  --sidebar-accent: 158 8% 13%;
+  --sidebar-accent-foreground: 150 14% 93%;
+  --sidebar-ring: 149 47% 44%;
+
+  --popover: 158 10% 10%;
+  --popover-foreground: 150 14% 93%;
+  --popover-border: 158 9% 17%;
+
+  --primary: 149 47% 44%;
+  --primary-foreground: 160 20% 3%;
+
+  --secondary: 158 8% 13%;
+  --secondary-foreground: 150 14% 93%;
+
+  --muted: 158 8% 12%;
+  --muted-foreground: 152 7% 62%;
+
+  --accent: 158 8% 13%;
+  --accent-foreground: 150 14% 93%;
+
+  --accent-bright: 146 66% 58%;
+
+  --long: 146 66% 58%;
+  --long-foreground: 160 25% 6%;
+  --short: 0 65% 60%;
+  --short-foreground: 0 0% 98%;
+  --warn: 42 92% 58%;
+
+  --destructive: 0 65% 56%;
+  --destructive-foreground: 0 0% 98%;
+
+  /* Inputs need more contrast than --border when sitting on --card */
+  --input: 158 8% 22%;
+  --ring: 149 47% 44%;
+
+  --chart-1: 146 66% 58%;
+  --chart-2: 149 47% 44%;
+  --chart-3: 42 92% 58%;
+  --chart-4: 0 65% 60%;
+  --chart-5: 152 7% 62%;
+
+  --selection: 149 47% 44%;
+  --selection-foreground: 160 20% 3%;
+
+  --glass: 158 10% 12%;
+  --glass-border: 158 9% 22%;
+
+  /* --- Overlay glass system (Night Desk). Dark glass is smoke, not ink: the
+     body sits a step LIGHTER than the 5% ground, or the blur has nothing to
+     show and the panel reads as a flat black slab. --- */
+  --glass-overlay-backdrop: hsl(160 30% 2% / 0.58);
+  --glass-overlay-backdrop-filter: blur(6px) saturate(0.85);
+
+  --glass-surface-strong-top: hsl(158 12% 25% / 0.968);
+  --glass-surface-strong-bottom: hsl(158 12% 16.5% / 0.955);
+  --glass-surface-strong-filter: blur(26px) saturate(125%);
+  --glass-surface-strong-fallback-top: hsl(158 12% 16%);
+  --glass-surface-strong-fallback-bottom: hsl(158 12% 10.5%);
+
+  --glass-surface-pop: hsl(158 11% 14% / 0.972);
+  --glass-surface-pop-filter: blur(18px) saturate(120%);
+  --glass-surface-pop-fallback: hsl(158 11% 12%);
+
+  --glass-sheen-strong: hsl(152 30% 92% / 0.14);
+  --glass-sheen-mid: hsl(152 30% 92% / 0.045);
+
+  --glass-rim-top: hsl(150 30% 96% / 0.15);
+  --glass-rim-bottom: hsl(0 0% 0% / 0.55);
+  --glass-shadow-strong:
+    inset 0 1px 0 0 var(--glass-rim-top),
+    inset 0 -1px 0 0 var(--glass-rim-bottom),
+    0 4px 16px 0 hsl(0 0% 0% / 0.4),
+    0 18px 60px -14px hsl(0 0% 0% / 0.66);
+  --glass-shadow-pop:
+    inset 0 1px 0 0 hsl(150 30% 96% / 0.1),
+    0 2px 8px 0 hsl(0 0% 0% / 0.35),
+    0 12px 34px -16px hsl(0 0% 0% / 0.6);
+
+  --glass-row: hsl(158 10% 11% / 0.72);
+  --glass-row-hover: hsl(158 11% 16% / 0.85);
+  --glass-row-line: hsl(150 20% 90% / 0.07);
+
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.2);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.25);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.25),
+    0px 1px 3px -1px hsl(0 0% 0% / 0.3);
+  --shadow:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.25),
+    0px 2px 4px -1px hsl(0 0% 0% / 0.3);
+  --shadow-md:
+    0px 2px 4px -1px hsl(0 0% 0% / 0.3),
+    0px 4px 8px -2px hsl(0 0% 0% / 0.35);
+  --shadow-lg:
+    0px 4px 8px -2px hsl(0 0% 0% / 0.35),
+    0px 10px 24px -8px hsl(0 0% 0% / 0.45);
+  --shadow-xl:
+    0px 8px 16px -4px hsl(0 0% 0% / 0.4),
+    0px 18px 36px -10px hsl(0 0% 0% / 0.5);
+  --shadow-2xl: 0px 28px 56px -14px hsl(0 0% 0% / 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    /* Morning Desk atmosphere: mint daylight (landing brand handshake),
+       one warm Daybreak cream echo low. Never flat gray. */
+    background-image:
+      radial-gradient(1100px 540px at 16% -10%, hsl(152 62% 80% / 0.6), transparent 62%),
+      radial-gradient(920px 480px at 90% -14%, hsl(168 55% 82% / 0.5), transparent 60%),
+      radial-gradient(1300px 720px at 50% 118%, hsl(46 80% 90% / 0.5), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    /* Night Desk atmosphere: aurora over the terminal, lamp warmth low-right,
+       vignette at the edges. The room is dark but the desk is alive. */
+    background-image:
+      radial-gradient(1400px 760px at 50% -10%, hsl(150 70% 44% / 0.14), transparent 64%),
+      radial-gradient(980px 620px at 2% 12%, hsl(174 65% 42% / 0.095), transparent 60%),
+      radial-gradient(1000px 620px at 98% 106%, hsl(36 80% 50% / 0.07), transparent 62%),
+      radial-gradient(1600px 1000px at 50% 45%, transparent 40%, hsl(162 20% 2.5% / 0.5) 100%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: hsl(var(--selection));
+    color: hsl(var(--selection-foreground));
+  }
+
+  /* Interactive things look interactive. Tailwind v4 leaves buttons on
+     cursor:default; a trading terminal should never feel unclickable.
+     Intentional non-interactive tooltip triggers opt out via cursor-default. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Dense terminal scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 4px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.4);
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/**
+ * Using the elevate system.
+ * Automatic contrast adjustment.
+ *
+ * <element className="hover-elevate" />
+ * <element className="active-elevate-2" />
+ *
+ * // Using the tailwind utility when a data attribute is "on"
+ * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
+ * // Or manually controlling the toggle state
+ * <element className="toggle-elevate toggle-elevated" />
+ *
+ * Elevation systems have to handle many states.
+ * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
+ * - toggled or not
+ * - focused or not (this is not handled with these utilities)
+ *
+ * Even without handling focused or not, this is six possible combinations that
+ * need to be distinguished from eachother visually.
+ */
+@layer utilities {
+  /* Hide ugly search cancel button in Chrome until we can style it properly */
+  input[type='search']::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  /* Placeholder styling for contentEditable div */
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+
+  .no-default-hover-elevate {
+  }
+
+  .no-default-active-elevate {
+  }
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+
+  /* === MIDNAT app additions (contract: DESIGN.md) === */
+
+  /* Glass: floating layers only (nav, dock, modal, popovers, toasts).
+     Dark glass sits a step LIGHTER than the ground: smoke, not ink. */
+  /* The dock and the top bar have live page content sliding underneath them,
+     and it must not be readable through the pane. There are two ways to buy
+     that, and this deployment buys it with BLUR, not with an opaque fill.
+
+     A dense fill (0.985) does hide content, but a body that transmits nothing
+     is paint with a hairline on top, not glass -- which is exactly how this
+     surface ended up reading as black slabs. The owner's call is the Apple
+     material: a fill light enough to transmit, and a blur radius large enough
+     that what comes through is a wash rather than words. At blur(40px) with
+     saturate(180%) over a 0.74-0.80 fill, body copy and even large bold
+     figures behind the pane resolve to colour, not glyphs. Those two numbers
+     trade off: lower the fill and the radius has to grow to keep occluding.
+
+     The recipe, in the order light hits a real pane:
+
+       1. THE BODY. A smoke fill a step LIGHTER than the ground (dark) or a
+          pale tint (light), translucent, so the room behind actually shows.
+       2. THE EDGE. `background-clip: padding-box` stops the fill at the
+          padding edge, so the 1px border ring is pure backdrop, blurred.
+          A refracted rim rather than a painted line.
+       3. THE SPECULAR. One diagonal band across the top-left, static.
+          Glass catches one light source; an animated sheen is a toy.
+       4. THE RIM AND THE DROP. Lit top inset, shaded bottom inset, then a
+          tight contact shadow under a wide ambient one. Two-tone, because a
+          pane with light on every edge reads as a sticker.
+
+     saturate() earns its place here: with a transmitting body there is colour
+     coming through to enrich, which is what separates this from grey plastic.
+
+     THE FALLBACK IS REAL. If an engine has no backdrop-filter, a transmitting
+     fill would leak content, so @supports below returns these two surfaces to
+     an opaque body. Engines that claim support and then drop it at runtime
+     (Android Chrome under memory pressure) are the accepted residual risk of
+     the material -- deliberate, not overlooked. */
+  /* THE PAIR. The top bar, the status bar and the dock are one material with
+     one job: chrome that belongs to the app rather than a pane dropped on top
+     of it. The header used to composite to roughly 20% lightness over a 5%
+     ground while the status bar was painted at the page colour, so the two
+     ends of the same screen disagreed and the top read as a foreign slab.
+     Both now sit a few points above the ground: still smoke, still lighter
+     than what is behind them, but part of the room. */
+  .glass-float,
+  .glass-chrome {
+    background:
+      linear-gradient(
+        112deg,
+        hsl(0 0% 100% / 0.72) 0%,
+        hsl(0 0% 100% / 0.2) 26%,
+        hsl(0 0% 100% / 0) 46%
+      ),
+      linear-gradient(180deg, hsl(151 44% 98.4% / 0.76) 0%, hsl(151 34% 96% / 0.72) 100%);
+    background-clip: padding-box;
+    /* The bar is only 56px tall, so a radius near its own height clamps at the
+       edges and structure survives. It needs both a wider radius and a firmer
+       body than a big pane does; the modal below can stay glassier because
+       .connect-overlay frosts the whole page behind it. */
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border-color: hsl(var(--glass-border) / 0.55);
+    box-shadow:
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.95),
+      inset 0 -1px 0 0 hsl(155 26% 70% / 0.55),
+      0 1px 2px 0 hsl(158 40% 14% / 0.06),
+      0 14px 34px -20px hsl(158 45% 18% / 0.3);
+  }
+  .dark .glass-float,
+  .dark .glass-chrome {
+    background:
+      linear-gradient(
+        112deg,
+        hsl(152 30% 92% / 0.09) 0%,
+        hsl(152 30% 92% / 0.028) 28%,
+        hsl(152 30% 92% / 0) 48%
+      ),
+      linear-gradient(180deg, hsl(158 12% 14% / 0.74) 0%, hsl(158 12% 10% / 0.7) 100%);
+    background-clip: padding-box;
+    border-color: hsl(var(--glass-border) / 0.75);
+    box-shadow:
+      inset 0 1px 0 0 hsl(150 30% 96% / 0.1),
+      inset 0 -1px 0 0 hsl(0 0% 0% / 0.45),
+      0 2px 6px 0 hsl(0 0% 0% / 0.3),
+      0 22px 52px -26px hsl(0 0% 0% / 0.72);
+  }
+  /* The status bar is the same pane seen from below: the lit edge belongs to
+     the side facing the room, so the rim and the drop flip. */
+  .glass-chrome-bottom {
+    box-shadow:
+      inset 0 -1px 0 0 hsl(0 0% 100% / 0.8),
+      inset 0 1px 0 0 hsl(155 26% 70% / 0.4),
+      0 -1px 2px 0 hsl(158 40% 14% / 0.05),
+      0 -14px 34px -20px hsl(158 45% 18% / 0.22);
+  }
+  .dark .glass-chrome-bottom {
+    box-shadow:
+      inset 0 -1px 0 0 hsl(150 30% 96% / 0.07),
+      inset 0 1px 0 0 hsl(0 0% 0% / 0.4),
+      0 -2px 6px 0 hsl(0 0% 0% / 0.28),
+      0 -20px 48px -26px hsl(0 0% 0% / 0.66);
+  }
+  /* Inspector prose. Below md the Inspector IS the screen and these are
+     paragraphs a trader reads, not chrome: 12px body with 10-11px labels is a
+     terminal density that does not survive a phone. From md the desktop panel
+     keeps the denser terminal scale it was designed at. Font size only, so
+     the colour utilities on the same element still win. */
+  .intel-prose {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .intel-prose-sm {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    .intel-prose {
+      font-size: 0.75rem;
+      line-height: 1.625;
+    }
+    .intel-prose-sm {
+      font-size: 0.6875rem;
+      line-height: 1.625;
+    }
+  }
+
+  /* INSPECTOR STRUCTURE.
+     ====================
+     The Inspector's facts used to be bare rows on the panel ground: a label
+     left, a value right, a 4px gap, and nothing else. At two or three rows
+     that reads as a terminal; at fifteen -- with quality notes, findings and
+     transition rows interleaved -- it reads as text floating in a void,
+     because nothing tells the eye where one fact ends and the next begins,
+     and nothing says which prose line belongs to which row.
+
+     So facts are now a TABLE, not a list. One recessed pane per group, a
+     hairline between rows, and a note that hangs off the row it explains
+     rather than floating between two of them.
+
+     The pane sits a step LIGHTER than the panel it lives on (dark) or a step
+     darker (light) -- the same smoke-not-ink law the glass surfaces follow.
+     No backdrop-filter: this is an in-flow surface inside a panel that is
+     already composited, and blur here would be charged per group, per
+     repaint, for a separation a 1px rim already buys. */
+  .intel-facts {
+    --intel-rule: hsl(var(--border) / 0.55);
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: 10px;
+    background: hsl(158 30% 22% / 0.035);
+    overflow: hidden;
+  }
+  .dark .intel-facts {
+    --intel-rule: hsl(150 30% 92% / 0.07);
+    background: hsl(150 30% 92% / 0.028);
+  }
+  /* Row rhythm lives on the group, so every fact primitive (KV, Hash, change
+     rows, evidence rows) inherits it without knowing it is in a table. */
+  .intel-facts > * {
+    padding: 0.4375rem 0.6875rem;
+  }
+  .intel-facts > * + * {
+    border-top: 1px solid var(--intel-rule);
+  }
+  /* A note explains the row ABOVE it. A divider there would cut it loose. */
+  .intel-facts > .intel-note {
+    padding-top: 0;
+    padding-bottom: 0.5rem;
+    border-top: 0;
+    margin-top: -0.125rem;
+  }
+
+  /* The same recessed ground WITHOUT row dividers, for a block that already
+     carries its own internal structure (the provenance chain has a rail).
+     Dividers there would cut the rail into three unrelated verdicts, which is
+     the exact misreading the rail exists to prevent. */
+  .intel-pane {
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: 10px;
+    background: hsl(158 30% 22% / 0.035);
+    padding: 0.625rem 0.6875rem;
+  }
+  .dark .intel-pane {
+    background: hsl(150 30% 92% / 0.028);
+  }
+
+  /* A section rule: the label, then a hairline running to the panel edge.
+     Cheaper than a card per section and it gives the eye a horizon to stop
+     at, which is the actual job an uppercase label was failing to do alone. */
+  .intel-rule::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--border) / 0.85) 0%,
+      hsl(var(--border) / 0.25) 100%
+    );
+  }
+  /* On the dark panel the border token is only a few points off the ground,
+     so the rule computed correctly and drew nothing the eye could use. It is
+     mixed from the foreground instead, at the weight of the group rims it is
+     supposed to be introducing. */
+  .dark .intel-rule::after {
+    background: linear-gradient(
+      90deg,
+      hsl(150 30% 92% / 0.13) 0%,
+      hsl(150 30% 92% / 0.02) 100%
+    );
+  }
+
+  /* OVERLAY GLASS. Same material as .glass-float, opposite job -- and the
+     wallet dialog is the surface that proved they cannot share a fill.
+     .glass-float is chrome sitting in the page: content passes behind it now
+     and then, and a transmitting body at blur(40px) turns that into a wash.
+     An overlay is different. It opens ON TOP of the vault stat cards, the
+     order ticket, the history rows, and everything it covers is text a trader
+     could otherwise read straight through it. Measured over Morning Desk, the
+     0.78/0.74 body this replaced transmitted 64% of the page's own detail:
+     the Vault heading and its figures were legible through the panel.
+     (scripts/glass-audit measures exactly this, per surface, per theme.)
+
+     So the overlay body is dense and the glass drama comes from the layers
+     around it: the scrim frosting the whole page behind, the refracted rim,
+     one static specular, and a restrained drop. Density is not a retreat from
+     glass -- a wash of colour still transmits, which is what separates this
+     from a painted slab.
+
+     Blur is never load-bearing here. Every value below is chosen so the fill
+     alone occludes, because an engine that claims backdrop-filter support and
+     then drops it under memory pressure never triggers the @supports
+     fallback. Blur only decides whether what survives is a soft wash or a
+     sharp ghost. Both themes are tokenised, so this class is one definition
+     and the desks differ only in their values. */
+  .glass-modal {
+    background:
+      linear-gradient(
+        118deg,
+        var(--glass-sheen-strong) 0%,
+        var(--glass-sheen-mid) 24%,
+        transparent 44%
+      ),
+      linear-gradient(
+        180deg,
+        var(--glass-surface-strong-top) 0%,
+        var(--glass-surface-strong-bottom) 100%
+      );
+    background-clip: padding-box;
+    backdrop-filter: var(--glass-surface-strong-filter);
+    -webkit-backdrop-filter: var(--glass-surface-strong-filter);
+    border-color: hsl(var(--glass-border) / 0.72);
+    box-shadow: var(--glass-shadow-strong);
+  }
+  .dark .glass-modal {
+    border-color: hsl(var(--glass-border) / 0.85);
+  }
+
+  /* Compact overlays: popovers, chart controls, anything small that opens over
+     live terminal content. Same occlusion law, less ceremony -- no specular
+     wedge on a 3rem control, and a smaller blur because a small surface
+     samples a small area. */
+  .glass-pop {
+    background: var(--glass-surface-pop);
+    background-clip: padding-box;
+    backdrop-filter: var(--glass-surface-pop-filter);
+    -webkit-backdrop-filter: var(--glass-surface-pop-filter);
+    border-color: hsl(var(--glass-border) / 0.7);
+    box-shadow: var(--glass-shadow-pop);
+  }
+
+  /* Sheets and drawers: the same material, without transmission.
+     A drag-tracked surface repaints every frame it moves, and a full-width
+     blurred pane doing that on a mid-range phone is exactly the "permanent
+     giant blur" this system is supposed to avoid. So mobile sheets take the
+     glass tokens at their opaque values -- identical colour, rim and drop to
+     the dialog, no per-frame filter -- and the transmission stays on the two
+     surfaces that can afford it.
+
+     A surface that wants a different treatment overrides the custom property,
+     never the declaration: `.glass-sheet` and a consumer's `bg-card` have the
+     same specificity and sit in the same layer, so whichever CSS happens to be
+     written later silently wins. An element-level custom property has no such
+     argument -- it always wins, wherever it is set. That is why every value
+     here reads through `var(--override, default)`. */
+  .glass-sheet {
+    background: var(
+      --glass-sheet-fill,
+      linear-gradient(
+        180deg,
+        var(--glass-surface-strong-fallback-top) 0%,
+        var(--glass-surface-strong-fallback-bottom) 100%
+      )
+    );
+    border-color: var(--glass-sheet-border, hsl(var(--glass-border) / 0.72));
+    box-shadow: var(--glass-sheet-shadow, var(--glass-shadow-strong));
+  }
+
+  /* The scrim every overlay shares. No frost here: a Vaul sheet animates its
+     scrim opacity through the whole drag, and blurring a full-viewport layer
+     per frame is the one thing guaranteed to feel cheap. Only the desktop
+     dialog scrim (.connect-overlay) frosts, because nothing drags it. */
+  .glass-scrim {
+    background: var(--glass-scrim-fill, var(--glass-overlay-backdrop));
+  }
+
+  /* A row or well sitting ON an overlay. It reads against the overlay body,
+     never against the page: the parent has already occluded, so this layer
+     only owes hierarchy. */
+  .glass-row {
+    background: var(--glass-row-fill, var(--glass-row));
+    border-color: var(--glass-row-line-color, var(--glass-row-line));
+  }
+  /* Only rows that actually do something light up. A row that is present but
+     inert (a wallet you have not installed) keeps the resting fill, so hover
+     never promises an action that is not there. */
+  .glass-row-interactive:hover {
+    background: var(--glass-row-hover);
+  }
+
+  /* Price tick flash: brief, then neutral. Financial truth beats animation. */
+  @keyframes flash-long-kf {
+    0% {
+      background-color: hsl(var(--long) / 0.14);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @keyframes flash-short-kf {
+    0% {
+      background-color: hsl(var(--short) / 0.14);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  .flash-long {
+    animation: flash-long-kf 300ms ease-out;
+  }
+  .flash-short {
+    animation: flash-short-kf 300ms ease-out;
+  }
+
+  /* Premium stat panels. Light: liquid glass over the mint atmosphere,
+     specular top edge, blurred refraction. Dark: smoke a step LIGHTER than
+     the ground with a rim light, gently translucent so the aurora breathes. */
+  /* These panels are real glass, the same material as the chrome, tuned for a
+     surface that sits IN the page rather than floating over it.
+
+     An earlier pass stripped the filter from them on the argument that
+     nothing slides behind a panel in document flow, so the blur bought
+     nothing. That argument is wrong about what the blur is for. Behind these
+     panels is the aurora: a wide, saturated, moving-with-the-scroll field.
+     Blurring and saturating it is what gives the body depth and colour that a
+     flat translucent fill cannot fake, and it is the difference between a
+     pane of glass and a tinted rectangle. The owner's call is glass.
+
+     The recipe, in the order light hits a pane (same as .glass-float):
+
+       1. THE BODY. Transmitting: a pale tint over the mint atmosphere in
+          light, smoke a step LIGHTER than the ground in dark. Never ink.
+       2. THE EDGE. `background-clip: padding-box` stops the fill at the
+          padding edge, so the 1px ring is pure blurred backdrop. A refracted
+          rim, not a painted line.
+       3. THE SPECULAR. One static diagonal band across the top-left. Glass
+          catches one light source.
+       4. THE RIM AND THE DROP. Lit top inset, shaded bottom inset, then a
+          tight contact shadow under a wide ambient one.
+
+     COST. backdrop-filter is charged per surface, not per radius, and these
+     pages carry several panels at once. The radius is therefore held at 18px
+     (enough to wash the aurora, cheaper to sample than the chrome's 40px) and
+     the panels stay in flow, so the compositor is not re-sampling them during
+     an overlay animation. scripts/verify/scroll-cost.mjs measures this. */
+  .panel-card {
+    border-color: hsl(152 26% 82% / 0.85);
+    background:
+      linear-gradient(
+        112deg,
+        hsl(0 0% 100% / 0.85) 0%,
+        hsl(0 0% 100% / 0.24) 28%,
+        hsl(0 0% 100% / 0) 50%
+      ),
+      linear-gradient(180deg, hsl(0 0% 100% / 0.52) 0%, hsl(150 40% 98% / 0.34) 100%);
+    background-clip: padding-box;
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.95),
+      inset 0 -1px 0 0 hsl(152 24% 78% / 0.45),
+      0 1px 2px 0 hsl(158 60% 9% / 0.05),
+      0 16px 38px -22px hsl(158 45% 20% / 0.26);
+  }
+  .dark .panel-card {
+    border-color: hsl(158 11% 24% / 0.8);
+    background:
+      linear-gradient(
+        112deg,
+        hsl(152 30% 92% / 0.15) 0%,
+        hsl(152 30% 92% / 0.045) 30%,
+        hsl(152 30% 92% / 0) 52%
+      ),
+      linear-gradient(180deg, hsl(158 13% 30% / 0.42) 0%, hsl(159 12% 18% / 0.34) 100%);
+    background-clip: padding-box;
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 0 hsl(150 30% 95% / 0.16),
+      inset 0 -1px 0 0 hsl(0 0% 0% / 0.42),
+      0 2px 6px 0 hsl(0 0% 0% / 0.3),
+      0 18px 44px -22px hsl(0 0% 0% / 0.7);
+  }
+
+  /* Without backdrop-filter the floating layers have no blur to hide behind,
+     so their bodies go opaque and the refracted rim becomes a plain border.
+     The stat panels transmit too, and a transmitting body over the aurora
+     with no blur reads as a washed out sheet with the gradient banding
+     straight through the figures. They fall back to the denser fill the
+     panels carried before the material was glass, which is legible on its
+     own and keeps the specular, the rim and the drop. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .panel-card {
+      background:
+        linear-gradient(
+          112deg,
+          hsl(0 0% 100% / 0.75) 0%,
+          hsl(0 0% 100% / 0.18) 30%,
+          hsl(0 0% 100% / 0) 52%
+        ),
+        linear-gradient(180deg, hsl(0 0% 100% / 0.9) 0%, hsl(150 40% 98% / 0.82) 100%);
+      background-clip: border-box;
+      border-color: hsl(152 26% 82% / 0.95);
+    }
+    .dark .panel-card {
+      background:
+        linear-gradient(
+          112deg,
+          hsl(152 30% 92% / 0.13) 0%,
+          hsl(152 30% 92% / 0.036) 32%,
+          hsl(152 30% 92% / 0) 54%
+        ),
+        linear-gradient(180deg, hsl(158 12% 26% / 0.86) 0%, hsl(159 12% 17% / 0.8) 100%);
+      background-clip: border-box;
+      border-color: hsl(158 11% 22% / 0.9);
+    }
+    .glass-float,
+    .glass-chrome,
+    .glass-modal,
+    .glass-pop {
+      background-clip: border-box;
+      border-color: hsl(var(--glass-border));
+    }
+    .glass-float,
+    .glass-chrome {
+      background: linear-gradient(180deg, hsl(151 44% 98.4%) 0%, hsl(151 34% 96%) 100%);
+    }
+    .dark .glass-float,
+    .dark .glass-chrome {
+      background: linear-gradient(180deg, hsl(158 12% 12%) 0%, hsl(158 12% 9%) 100%);
+    }
+    .glass-modal {
+      background: linear-gradient(
+        180deg,
+        var(--glass-surface-strong-fallback-top) 0%,
+        var(--glass-surface-strong-fallback-bottom) 100%
+      );
+    }
+    .glass-pop {
+      background: var(--glass-surface-pop-fallback);
+    }
+    /* The scrim keeps its dim, loses only the frost. */
+    .connect-overlay {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  /* Utilization bar: energy without noise */
+  .gradient-progress > div {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent-bright)) 100%
+    );
+  }
+
+  /* Quiet panel entrance, nothing above 250ms */
+  @keyframes panel-in-kf {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .panel-in {
+    animation: panel-in-kf 200ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flash-long,
+    .flash-short,
+    .panel-in {
+      animation: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* Safe area helpers (DESIGN-MOBILE.md §4): fixed bottom surfaces must
+     clear the home indicator on notched phones. */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Wallet modal entrance: swift rise, no bounce (DESIGN.md: calm premium).
+   Rows stagger in behind the surface; reduced motion turns everything off. */
+/* Connect surface motion (wallet V2 directive sections 3, 49-51, 63).
+   The dialog APPEARS in place: fade + 10px rise + scale from 0.985 with a
+   plain ease-out, overlay fading slightly faster, close quicker than open.
+   The previous grammar (320ms long-tail easing, 280ms overlay lag, ~500ms of
+   staggered row reveals) tracked so slowly that the eye anchored on the
+   clicked trigger and read the dialog as morphing out of it. That grammar is
+   deliberately gone; do not reintroduce spring/bounce or row stagger here. */
+/* A tooltip is its OWN surface: it paints on --primary and writes in
+   --primary-foreground. Secondary text inside it therefore cannot use
+   text-muted-foreground -- that token is muted against the page, and against
+   the tooltip it lands dark-on-dark (the market-regime countdown was
+   effectively invisible in both themes). Muted inside a tooltip means a step
+   down from the tooltip's own foreground, nothing else. */
+.tooltip-muted {
+  color: hsl(var(--primary-foreground) / 0.72);
+}
+
+/* The connect dialog owns its centering transform entirely. Tailwind v4
+   translate utilities live on the standalone `translate` property, which
+   COMPOSES with keyframe `transform` values instead of being overridden:
+   with both in play the panel rendered double-shifted -- up at the top of
+   the screen -- for the whole animation, then snapped to center. One
+   transform owner, zero composition. */
+.connect-dialog {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+/* Motion: the panel settles into dead center from just below it. Open rises
+   24px on an ease-out-expo curve; close is faster and sinks back down the
+   way it came. No bounce, no top-of-screen travel. */
+@keyframes connect-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 24px)) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes connect-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.99);
+  }
+}
+@keyframes connect-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes connect-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.connect-dialog[data-state='open'] {
+  animation: connect-dialog-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.connect-dialog[data-state='closed'] {
+  animation: connect-dialog-out 170ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.connect-overlay[data-state='open'] {
+  animation: connect-fade-in 180ms ease-out;
+}
+.connect-overlay[data-state='closed'] {
+  animation: connect-fade-out 150ms ease-in forwards;
+}
+/* The scrim (sections 4-5), now one definition over the shared overlay tokens.
+   Its job is to deactivate the terminal and hold the environmental depth that
+   the dense panel above it deliberately gives up: dimmed, desaturated and
+   softened, never blacked out. The frost is small on purpose -- the panel no
+   longer leans on it for occlusion, so a heavy full-page blur would be GPU
+   cost bought for nothing. */
+.connect-overlay {
+  background: var(--glass-overlay-backdrop);
+  backdrop-filter: var(--glass-overlay-backdrop-filter);
+  -webkit-backdrop-filter: var(--glass-overlay-backdrop-filter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-dialog[data-state='open'],
+  .connect-dialog[data-state='closed'],
+  .connect-overlay[data-state='open'],
+  .connect-overlay[data-state='closed'] {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   INSIDE the connect panel: the flow's own motion.
+
+   The panel's entrance was already settled. What was missing was everything
+   after it. Each view swapped in hard, and "connecting" was a 16px spinner
+   under a paragraph -- the same spinner a table uses while it loads a page of
+   rows. Connecting a wallet is the one moment the product asks a trader to go
+   somewhere else, approve something, and come back; it should feel like the
+   surface is waiting WITH them, not like a request is pending somewhere.
+
+   Three pieces, all cheap: a shared view transition so the panel changes its
+   mind smoothly, a breathing halo behind the wallet mark, and a slow sweep
+   along a hairline that says time is passing without counting it down.
+   --------------------------------------------------------------------------- */
+@keyframes connect-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.connect-view {
+  animation: connect-view-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The halo is two rings leaving the glyph a beat apart, so the pulse reads as
+   continuous rather than as a single ring restarting. */
+@keyframes connect-halo-kf {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+.connect-halo {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.connect-halo::before,
+.connect-halo::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+  border-radius: 1rem;
+  border: 1px solid hsl(var(--primary) / 0.5);
+  animation: connect-halo-kf 2200ms cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.connect-halo::after {
+  animation-delay: 1100ms;
+}
+
+/* A sweep, not a progress bar: nothing here knows a percentage, and a bar
+   that pretends to would be lying about a wallet prompt it cannot see. */
+@keyframes connect-sweep-kf {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.connect-sweep {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--border) / 0.6);
+}
+.connect-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 33%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--primary) / 0.85) 50%,
+    transparent 100%
+  );
+  animation: connect-sweep-kf 1600ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* The success mark draws itself instead of appearing: same length of beat the
+   panel already waits before it dismisses. */
+@keyframes connect-check-kf {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes connect-ring-kf {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.connect-check-ring {
+  animation: connect-ring-kf 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.connect-check-path {
+  stroke-dasharray: 22;
+  animation: connect-check-kf 340ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connect-view,
+  .connect-check-ring {
+    animation: none;
+  }
+  .connect-halo::before,
+  .connect-halo::after {
+    animation: none;
+    opacity: 0.28;
+    transform: scale(1.12);
+  }
+  .connect-sweep::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .connect-check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Viewport-bound heights with a dvh upgrade. Older engines that lack dvh
+   (the preview screenshot browser among them) keep the vh fallback instead
+   of silently dropping the declaration and letting the terminal grow. */
+/* 5.5rem is the header and the status bar. Nothing else is allowed to eat
+   this height: a surface that needs room in the shell reserves it here, in
+   the subtraction, never by floating over the terminal and hoping. */
+@utility terminal-viewport {
+  height: calc(100vh - 5.5rem);
+  @supports (height: 100dvh) {
+    height: calc(100dvh - 5.5rem);
+  }
+}
+@utility min-h-viewport {
+  min-height: 100vh;
+  @supports (min-height: 100dvh) {
+    min-height: 100dvh;
+  }
+}
+/* True app shell (DESIGN-MOBILE.md V2 §10): the shell is exactly one
+   viewport tall; <main> owns the scroll. dvh keeps the dock above iOS
+   Safari's collapsing toolbar; vh is the fallback for older engines. */
+@utility h-viewport {
+  height: 100vh;
+  @supports (height: 100dvh) {
+    height: 100dvh;
+  }
+}

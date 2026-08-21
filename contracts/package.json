@@ -1,0 +1,26 @@
+{
+  "name": "@midnat/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Midnat on-chain protocol: MidnatVault (ERC-4626 LP vault) and MidnatClearingHouse (trader custody, positions, settlement, liquidation, funding). Foundry contracts + tests. Deliberately exposes no `build`/`typecheck` scripts: forge is a dev/test toolchain, not part of the production web build.",
+  "scripts": {
+    "forge:build": "forge build",
+    "forge:test": "forge test",
+    "review:prepare": "forge build && node scripts/prepare-independent-review.mjs",
+    "review:seal": "forge build && node scripts/seal-review-deployment.mjs",
+    "review:verify-deployment": "node scripts/verify-review-deployment.mjs",
+    "review:gate:test": "node --test scripts/review-gate.test.mjs",
+    "activation:test": "node --test scripts/activation.test.mjs scripts/activate-release.test.mjs",
+    "preflight:test": "node --test scripts/preflight.test.mjs",
+    "deploy:keyfile:test": "node --test scripts/deploy-keyfile.test.mjs",
+    "review:check": "node scripts/check-independent-review.mjs",
+    "deploy:dry-run": "forge build && node scripts/dry-run.mjs",
+    "deploy": "forge build && node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0"
+  },
+  "devDependencies": {
+    "ethers": "^6.17.0"
+  }
+}

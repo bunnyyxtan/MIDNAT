@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>MIDNAT Terminal | Trade Stock Perpetuals 24/7</title>
+    <meta name="description" content="Trade US equity perpetuals around the clock on X Layer. USD₮0 collateral, zero gas, oracle-verified pricing." />
+    <meta name="robots" content="index, follow" />
+    <!-- The terminal owns the deployment root, so it answers on the generated
+         deployment URL and on app.midnat.xyz alike. Without a canonical those
+         index as separate sites. One static canonical for the whole terminal is
+         deliberate: the screens behind it need a connected wallet to mean
+         anything, so they are not search destinations, and consolidating them
+         on the app root is the honest signal. If a terminal screen ever becomes
+         a landing target, this has to become per-route and cannot stay in
+         static HTML. -->
+    <link rel="canonical" href="https://app.midnat.xyz/" />
+    <meta property="og:url" content="https://app.midnat.xyz/" />
+    <meta name="theme-color" content="#101815" />
+    <meta property="og:site_name" content="MIDNAT" />
+     <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="MIDNAT Terminal | Trade Stock Perpetuals 24/7" />
+    <meta property="og:description" content="Trade US equity perpetuals around the clock on X Layer. USD₮0 collateral, zero gas, oracle-verified pricing." />
+    <meta property="og:type" content="website" />
+     <meta property="og:image" content="https://app.midnat.xyz/og-preview.png" />
+     <meta property="og:image:secure_url" content="https://app.midnat.xyz/og-preview.png" />
+     <meta property="og:image:type" content="image/png" />
+     <meta property="og:image:width" content="1200" />
+     <meta property="og:image:height" content="630" />
+     <meta property="og:image:alt" content="MIDNAT Terminal, a Night Desk for US equity perpetuals on X Layer" />
+     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MIDNAT Terminal | Trade Stock Perpetuals 24/7" />
+    <meta name="twitter:description" content="Trade US equity perpetuals around the clock on X Layer. USD₮0 collateral, zero gas, oracle-verified pricing." />
+     <meta name="twitter:image" content="https://app.midnat.xyz/og-preview.png" />
+     <meta name="twitter:image:alt" content="MIDNAT Terminal, a Night Desk for US equity perpetuals on X Layer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- JetBrains Mono is fetched from Google Fonts by index.css, so the
+         preconnects stay. Inter was requested here and rendered nowhere: a
+         font nobody uses is a third-party request nobody agreed to. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

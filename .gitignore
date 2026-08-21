@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/*
+!contracts/lib/forge-std/
+!contracts/lib/forge-std/**
+
+# Key material and local environment. The oracle signer and keeper keys sign
+# price reports and pay for transactions on the deployed testnet; a keyfile or
+# an .env in a commit is a compromised deployment.
+.keys/
+.env
+.env.*
+!.env.example
+
+# Output written by the verification harnesses in scripts/verify
+evidence/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

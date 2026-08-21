@@ -1,0 +1,2899 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Midnat API. 24/7 stock perpetuals on X Layer. Markets, oracle prices, AI market-state engine, LP vault and positions.
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: markets
+    description: Perp markets and price data
+  - name: oracle
+    description: Signed oracle price reports
+  - name: engine
+    description: AI market-state engine
+  - name: vault
+    description: LP counterparty vault
+  - name: positions
+    description: Trader positions
+  - name: stats
+    description: Exchange-wide statistics
+  - name: ai
+    description: Midnat AI desk assessments and pre-trade risk readouts
+  - name: anchor
+    description: On-chain oracle anchoring status on X Layer
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /markets:
+    get:
+      operationId: listMarkets
+      tags: [markets]
+      summary: List every priced perp market
+      description: Every market the reference engine prices, with live mark/index prices, funding, OI and current leverage cap. This list is a SUPERSET of what can be traded -- entries with chainListed false are priced for reference only and the deployed clearing house does not carry them. Count and gate on chainListed, never on the length of this list.
+      responses:
+        "200":
+          description: Market list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Market"
+  /markets/{symbol}:
+    get:
+      operationId: getMarket
+      tags: [markets]
+      summary: Get one market
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Market detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Market"
+        "404":
+          description: Unknown market
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /candles:
+    get:
+      operationId: getMarketCandles
+      tags: [markets]
+      summary: OHLC candles for a market
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: interval
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["1m", "5m", "15m", "1h", "4h", "1d"]
+            default: "5m"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: 1
+            maximum: 1000
+            default: 200
+      responses:
+        "200":
+          description: Candle series, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candle"
+        "404":
+          description: Unknown market
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /market-state:
+    get:
+      operationId: getMarketState
+      tags: [engine]
+      summary: AI market-state engine report
+      description: Current regime, per-market breathing leverage caps, confidence and next scheduled transition
+      responses:
+        "200":
+          description: Current engine state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketStateReport"
+  /reference-health:
+    get:
+      operationId: getReferenceHealth
+      tags: [engine]
+      summary: Internal reference-health observability
+      description: Deterministic reference-layer truth for operators -- sentinel state and findings, per-market Reference Quality with reasons, divergence tracker snapshots, redemption-rate observations and the full capability matrix. AI never generates any of this; it may only explain it.
+      responses:
+        "200":
+          description: Current reference health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceHealthReport"
+  /execution-preview:
+    get:
+      operationId: getExecutionPreview
+      tags: [engine]
+      summary: Deterministic execution quote preview
+      description: Pre-trade preview of the vault execution model (V2 P2) -- reference, mark, estimated execution, spread and size impact for the exact submitted size. Deterministic vault quote; no order book, no fabricated depth.
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: side
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [LONG, SHORT]
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [OPEN, CLOSE]
+        - name: notionalUsd
+          in: query
+          required: true
+          description: Positive decimal string (query parameters travel as strings)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deterministic quote for this size
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionPreview"
+        "400":
+          description: Unknown market, bad size, or no price available
+  /receipts:
+    get:
+      operationId: listFillReceipts
+      tags: [engine]
+      summary: Canonical reference receipts for a position
+      description: One receipt per fill event (OPEN/CLOSE/LIQUIDATION) pinning the exact reference, quality, divergence, execution economics and engine versions the fill happened under (V2 P2, directive section 39). Makes any fill's pricing reproducible after the fact.
+      parameters:
+        - name: positionId
+          in: query
+          required: true
+          description: Position id as a decimal string
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Receipts oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FillReceipt"
+  /oracle/prices:
+    get:
+      operationId: getOraclePrices
+      tags: [oracle]
+      summary: Latest signed oracle prices
+      description: Latest signed price report per market from the Midnat oracle network
+      responses:
+        "200":
+          description: Signed price reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OraclePrice"
+  /vault:
+    get:
+      operationId: getVaultStats
+      tags: [vault]
+      summary: LP vault statistics
+      responses:
+        "200":
+          description: Vault stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaultStats"
+  /stats:
+    get:
+      operationId: getExchangeStats
+      tags: [stats]
+      summary: Exchange-wide statistics
+      responses:
+        "200":
+          description: Exchange stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeStats"
+  /wallet/settled-trades:
+    get:
+      operationId: getWalletSettledTrades
+      tags: [stats]
+      summary: A wallet's settled trade history and realised PnL
+      description: >
+        Closed and liquidated positions for one wallet, replayed from the
+        clearing house's own PositionClosed and PositionLiquidated events, with
+        the realised PnL each one settled. Every figure is read from chain, not
+        derived: pnl is the int256 the contract settled, never an estimate.
+        The address is a filter only; it is never returned in the payload.
+        dataState UNAVAILABLE means the event replay does not yet cover the
+        whole chain, so an empty history cannot be told from an unread one and
+        no trades or total are reported. It never means the wallet has none.
+      parameters:
+        - name: address
+          in: query
+          required: true
+          description: The wallet address whose settled history to read (0x-prefixed).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Settled history, or UNAVAILABLE while the replay is incomplete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletSettledHistory"
+  /wallet/trade-detail:
+    get:
+      operationId: getWalletTradeDetail
+      tags: [stats]
+      summary: The full on-chain record of one of a wallet's positions
+      description: >
+        Everything the clearing house recorded about one position: the side and
+        leverage it was opened at, the price it was actually filled at against
+        the mark it was priced from, the collateral posted, the fees charged on
+        entry and exit, the funding it carried, the PnL it settled and the
+        payout it received. Every figure is an argument of the PositionOpened,
+        PositionClosed or PositionLiquidated event that transaction emitted,
+        read at the contract's own precision; none of it is derived from a
+        model. dataState UNAVAILABLE means the event replay does not yet cover
+        the whole chain, or this wallet did not open that position -- the two
+        are deliberately indistinguishable, so a mismatched id can never be
+        rendered as this wallet's trade. The address parameter is a correctness
+        filter, NOT authorization: it is caller supplied, nothing here proves
+        possession of it, and every figure returned is decoded from public
+        chain events that any block explorer shows for the same position.
+      parameters:
+        - name: address
+          in: query
+          required: true
+          description: The wallet that owns the position (0x-prefixed).
+          schema:
+            type: string
+        - name: positionId
+          in: query
+          required: true
+          description: The clearing house position id.
+          schema:
+            type: number
+      responses:
+        "200":
+          description: The position's full record, or UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletTradeDetail"
+  /ai/desk:
+    get:
+      operationId: getAiDesk
+      tags: [ai]
+      summary: Latest desk interpretation per chain-listed market
+      description: Latest market interpretation from the Midnat desk, for the markets the deployed clearing house carries. Grounded only in deterministic engine telemetry; prose is language-validated model output or deterministic copy, and every assessment carries input and output hashes for audit. Reference-only symbols (chainListed false on /markets) deliberately have no assessment -- there is no position to take against them, so a missing entry for one is a listing decision and not an outage.
+      responses:
+        "200":
+          description: AI desk state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDeskState"
+  /ai/integrity:
+    get:
+      operationId: getAssetIntegrity
+      tags: [ai]
+      summary: Signed AI asset integrity verdicts per chain-listed market
+      description: The asset integrity officer's latest verdict for each listed market. Severity has a deterministic floor computed from the reference engine, quality model, redemption feed, watchdog and risk policy; the officer may raise severity above that floor and must justify it, and can never publish below it. Every verdict is EIP-712 signed by the same oracle key the deployed anchor contract registers on X Layer, over the hash of the exact evidence object and the exact published sentence, so a client can recover the signature and compare it against the contract's on-chain signer.
+      responses:
+        "200":
+          description: Asset integrity state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetIntegrityState"
+  /ai/order-intelligence:
+    post:
+      operationId: createOrderIntelligence
+      tags: [ai]
+      summary: Context-bound intelligence for one order draft
+      description: Deterministic fact pack plus a language-validated model interpretation for one exact order draft on one market. The response is bound to an immutable analysis context hash; when the model output fails validation, deterministic copy ships instead and the response says so.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderIntelligenceRequest"
+      responses:
+        "200":
+          description: Order intelligence bound to the submitted draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderIntelligence"
+        "429":
+          description: Fair-use refusal. Carries Retry-After; the deterministic order surface stays available.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiLimitError"
+        "404":
+          description: Unknown market
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "503":
+          description: AI desk unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /ai/ask:
+    post:
+      operationId: createAskAnswer
+      tags: [ai]
+      summary: Ask MIDNAT one question inside one bound context
+      description: Contextual question answering over deterministic facts. Routing, facts, scenarios and order drafts are computed by the engine; the model only writes prose over them and is replaced by deterministic copy when its output fails validation. Ask never places, edits or cancels an order, and refuses advice and price predictions outright.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskRequest"
+      responses:
+        "200":
+          description: Answer bound to the submitted context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskAnswer"
+        "400":
+          description: Malformed question or context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Unknown market or position
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "429":
+          description: Fair-use refusal. Carries Retry-After; deterministic Intelligence stays available.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiLimitError"
+        "503":
+          description: Ask unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /intelligence/changes:
+    get:
+      operationId: getIntelligenceChanges
+      tags: [ai]
+      summary: Deterministic state transitions for one market
+      description: WHAT CHANGED, assembled only from the deterministic state history observer. History begins when the observer starts, so windows reaching further back are reported as not covered instead of implying a quiet past.
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: windowSec
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 3600
+      responses:
+        "200":
+          description: Observed transitions, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntelligenceChanges"
+        "404":
+          description: Unknown market
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /anchor/status:
+    get:
+      operationId: getAnchorStatus
+      tags: [anchor]
+      summary: On-chain anchor status
+      description: Status of the X Layer anchor poster, the anchor contract and the oracle signer, with explorer links for independent verification
+      responses:
+        "200":
+          description: Anchor status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnchorStatus"
+  /liquidation/keeper:
+    get:
+      operationId: getLiquidationKeeperStatus
+      tags: [anchor]
+      summary: Liquidation keeper liveness
+      description: >-
+        Whether the process that calls liquidate() is running, when it last
+        completed a scan, and how it is failing if it is. The clearing house
+        pays a liquidator nothing, so no outside party has a reason to call
+        liquidate(): the protocol runs this keeper itself and the health of
+        that one process is a disclosed trust assumption. This endpoint makes
+        it observable instead of asking anyone to take it on faith.
+      responses:
+        "200":
+          description: Keeper status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiquidationKeeperStatus"
+  /orders/executor:
+    get:
+      operationId: getLimitOrderExecutorStatus
+      tags: [anchor]
+      summary: Limit order executor liveness
+      description: >-
+        Whether the process that calls executeLimitOrder() and
+        expireLimitOrder() is running, when it last completed a scan, and how
+        it is failing if it is. Both calls are permissionless and pay the
+        caller nothing, so no outside party has a reason to send them: a
+        resting order fills because MIDNAT runs this loop. That is a disclosed
+        trust assumption, and this endpoint makes it observable rather than
+        asking anyone to take it on faith. An expired order matters as much as
+        a fillable one, because its collateral stays reserved until the loop
+        retires it.
+      responses:
+        "200":
+          description: Executor status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitOrderExecutorStatus"
+  /version:
+    get:
+      operationId: getVersion
+      tags: [health]
+      summary: Build and release stamp
+      description: >-
+        What commit this running API was built from. Without it, "the fix is
+        deployed" is an assertion nobody outside the deployment can check.
+      responses:
+        "200":
+          description: Release stamp
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseStamp"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ApiMessage:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    Market:
+      type: object
+      properties:
+        symbol:
+          type: string
+          description: Market symbol, e.g. NVDA
+        name:
+          type: string
+          description: Company name
+        markPrice:
+          type: number
+          nullable: true
+          description: >-
+            Current Midnat mark price in USD. null during the engine boot window
+            (first price not yet received for this symbol). Surfaces should
+            render null as a dash or "warming up" indicator.
+        referencePrice:
+          type: number
+          nullable: true
+          description: External reference price in USD, null when no reference has ever been observed
+        referenceState:
+          type: string
+          enum: [CURRENT, AGING, TRANSITIONING, STALE, UNAVAILABLE]
+          description: Effective reference state from the risk policy. CURRENT fresh; AGING not updating for 30s+; TRANSITIONING source change bridging; STALE frozen 180s+, new exposure blocked; UNAVAILABLE never observed
+        referenceSource:
+          type: object
+          description: Provenance of the reference value, always visible, never silently substituted
+          properties:
+            provider:
+              type: string
+              enum: [PYTH_HERMES, MIDNAT_SIM]
+            feedSymbol:
+              type: string
+              description: Exact upstream feed symbol, e.g. Equity.US.NVDA/USD or Crypto.NVDAX/USD
+            feedKind:
+              type: string
+              enum: [EQUITY_SESSION, TOKENIZED_24_7, SIM]
+          required: [provider, feedSymbol, feedKind]
+        referenceAgeSec:
+          type: number
+          nullable: true
+          description: Seconds since the reference value was published, null when unavailable
+        divergenceBps:
+          type: number
+          nullable: true
+          description: Mark vs reference divergence in basis points, null when no reference exists
+        dataState:
+          type: string
+          enum: [REAL, SIM, BOOT]
+          description: Provenance of this market's price world. REAL means history and mark anchor to the external reference; SIM is the labeled fallback simulator
+        listingStatus:
+          type: string
+          enum: [DRAFT, SHADOW, ACTIVE, SUSPENDED, DELISTING]
+          description: Reference-engine lifecycle status for this symbol. ACTIVE means the engine prices it and serves it here; it says NOTHING about whether the clearing house carries the market. Use chainListed for that.
+        chainListed:
+          type: boolean
+          description: Whether the deployed clearing house carries this market. False means the symbol is priced for reference only and no position can ever be opened against it, whatever its reference state says. The deployment manifest is the authority, not the engine registry.
+        cashClose:
+          type: number
+          nullable: true
+          description: Close price of the most recent completed US cash session in USD, null when the engine's candle history does not cover that session
+        change24h:
+          type: number
+          nullable: true
+          description: 24h price change in percent, null when candle history does not yet cover a full 24h window
+        fundingRateHourly:
+          type: number
+          nullable: true
+          description: Hourly funding rate the deployed clearing house is currently charging, in percent, positive means longs pay; null when the chain read is unavailable
+        openInterestLong:
+          type: number
+          nullable: true
+          description: Long open interest carried by the deployed clearing house, in USD; null when the chain read is unavailable
+        openInterestShort:
+          type: number
+          nullable: true
+          description: Short open interest carried by the deployed clearing house, in USD; null when the chain read is unavailable
+        volume24h:
+          type: number
+          nullable: true
+          description: Notional traded on chain over the last 24h in USD, replayed from clearing house trade events (opens and exits both count); null until the replay covers the full window
+        maxLeverage:
+          type: number
+          description: Effective leverage cap from the deterministic risk policy (regime tier cap times reference-state multiplier); 0 when new exposure is blocked
+        maxLeverageLive:
+          type: number
+          description: Cap ceiling in the LIVE session, for showing how far the current cap has breathed down from it
+        maintenanceMarginBps:
+          type: number
+          description: Deployed maintenance margin requirement, in basis points of the position notional fixed at open. The canonical liquidation threshold is the mark at which collateral plus PnL minus funding owed falls to this requirement; clients must use this value rather than assume one
+        state:
+          type: string
+          enum: [LIVE, AFTER_HOURS, WEEKEND, HALTED]
+          description: Current market regime for this asset
+        referenceCoverage:
+          type: string
+          enum: ["24_7", "SESSION_ONLY"]
+          description: Declared reference coverage capability. 24_7 markets have a live tokenized feed around the clock; SESSION_ONLY markets go honestly stale outside US listed sessions and new exposure pauses there
+        canOpen:
+          type: boolean
+          description: Whether the risk policy currently allows opening new exposure on this market
+        openBlockReason:
+          type: string
+          nullable: true
+          description: Human-readable WHAT/WHY/NEXT reason when canOpen is false, null otherwise
+        referenceQuality:
+          $ref: "#/components/schemas/ReferenceQuality"
+      required:
+        - symbol
+        - name
+        - markPrice
+        - referencePrice
+        - referenceState
+        - referenceSource
+        - referenceAgeSec
+        - divergenceBps
+        - dataState
+        - listingStatus
+        - chainListed
+        - cashClose
+        - change24h
+        - fundingRateHourly
+        - openInterestLong
+        - openInterestShort
+        - volume24h
+        - maxLeverage
+        - maxLeverageLive
+        - maintenanceMarginBps
+        - state
+        - referenceCoverage
+        - canOpen
+        - openBlockReason
+        - referenceQuality
+    ReferenceQuality:
+      type: string
+      enum: [HIGH, MODERATE, LOW, UNAVAILABLE]
+      description: Deterministic Reference Quality state (V2 P1). Derived from freshness, provider confidence, mark-reference divergence, source transitions and sentinel findings -- never an AI score. Only LOW demotes leverage (0.5x); MODERATE is the honest weekend norm.
+    SentinelState:
+      type: string
+      enum: [NORMAL, WATCH, ALERT]
+      description: Deterministic Market Sentinel rollup. WATCH means at least one active WARN finding, ALERT at least one active CRIT finding. AI never generates this state.
+    SentinelFinding:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [POLLER_STALLED, HERMES_REPEATED_FAILURE, HERMES_RECOVERY, REFERENCE_EXTREME_UPDATE, CONFIDENCE_WIDENING, SOURCE_TRANSITION, SOURCE_FLAPPING, DIVERGENCE_PERSISTENT, RR_ANOMALY]
+        severity:
+          type: string
+          enum: [WARN, CRIT]
+        scope:
+          type: string
+          description: GLOBAL or a market symbol
+        message:
+          type: string
+          description: Operator-readable WHAT/WHY/NEXT explanation
+        firstSeenAtMs:
+          type: number
+        lastSeenAtMs:
+          type: number
+        active:
+          type: boolean
+      required: [code, severity, scope, message, firstSeenAtMs, lastSeenAtMs, active]
+    ChainIndexHealth:
+      type: object
+      description: Chain trade replay health. The replay is the only authority for traded activity and settled history, so a replay that stops must say so rather than let an empty answer read as a quiet market.
+      properties:
+        status:
+          type: string
+          enum: [OK, CATCHING_UP, BEHIND, STALLED, DISABLED]
+        alarm:
+          type: boolean
+          description: True while the condition warrants operator attention
+        detail:
+          type: string
+          nullable: true
+          description: Plain statement of what is wrong, null when nothing is
+        sinceMs:
+          type: number
+          nullable: true
+          description: Unix milliseconds when the current non-OK condition began
+        lastBlock:
+          type: number
+          nullable: true
+        headBlock:
+          type: number
+          nullable: true
+        lagBlocks:
+          type: number
+          nullable: true
+      required: [status, alarm, detail, sinceMs, lastBlock, headBlock, lagBlocks]
+    ReferenceHealthReport:
+      type: object
+      description: Internal reference-health observability (V2 P1). Deterministic reference-layer truth for operators; AI may explain it but never generates it.
+      properties:
+        sentinel:
+          $ref: "#/components/schemas/SentinelState"
+        findings:
+          type: array
+          description: Active sentinel findings, global and per-market, oldest first
+          items:
+            $ref: "#/components/schemas/SentinelFinding"
+        provider:
+          type: string
+          enum: [PYTH_HERMES]
+        lastPollOkAt:
+          type: number
+          description: Unix milliseconds of the last successful reference poll cycle, 0 when never
+        pollFailures:
+          type: number
+          description: Cumulative failed poll cycles since boot
+        poller:
+          $ref: "#/components/schemas/PollerTelemetry"
+        policyVersion:
+          type: string
+        qualityVersion:
+          type: string
+          description: Version tag of the Reference Quality scoring methodology
+        sentinelVersion:
+          type: string
+        executionVersion:
+          type: string
+        fundingVersion:
+          type: string
+        rrNote:
+          type: string
+          description: xStock redemption-rate semantics summary (V2 P1 investigation) -- what the RR feeds mean and why they never reprice the reference
+        chainIndex:
+          $ref: "#/components/schemas/ChainIndexHealth"
+        markets:
+          type: array
+          items:
+            type: object
+            properties:
+              symbol:
+                type: string
+              referenceState:
+                type: string
+                enum: [CURRENT, AGING, TRANSITIONING, STALE, UNAVAILABLE]
+              quality:
+                type: object
+                properties:
+                  state:
+                    $ref: "#/components/schemas/ReferenceQuality"
+                  reasons:
+                    type: array
+                    description: Honest factor list behind the state; empty for clean HIGH
+                    items:
+                      type: string
+                required: [state, reasons]
+              ageSec:
+                type: number
+                nullable: true
+              confBps:
+                type: number
+                nullable: true
+                description: Raw provider confidence width in bps
+              divergence:
+                type: object
+                nullable: true
+                description: Mark-vs-reference divergence tracker snapshot; null before the first REAL tick
+                properties:
+                  bps:
+                    type: number
+                    description: Signed bps, positive when mark is above reference
+                  usd:
+                    type: number
+                  direction:
+                    type: string
+                    enum: [MARK_ABOVE, MARK_BELOW, CONVERGED]
+                  sustainedTicks:
+                    type: number
+                    description: Consecutive ticks at or above the sustain threshold
+                  rollingAbsBps:
+                    type: number
+                    description: EWMA of absolute divergence
+                required: [bps, usd, direction, sustainedTicks, rollingAbsBps]
+              rr:
+                type: object
+                nullable: true
+                description: Latest redemption-rate observation. Validation signal only -- the RR feed never reprices the authoritative reference
+                properties:
+                  value:
+                    type: number
+                    description: Underlying shares one token currently redeems for
+                  baseline:
+                    type: number
+                    description: First value observed this process lifetime
+                  deviationBps:
+                    type: number
+                  publishTime:
+                    type: number
+                    description: Unix seconds of the provider publish
+                required: [value, baseline, deviationBps, publishTime]
+              feedSymbol:
+                type: string
+              feedKind:
+                type: string
+                enum: [EQUITY_SESSION, TOKENIZED_24_7, SIM]
+              dataState:
+                type: string
+                enum: [REAL, SIM, BOOT]
+              oi:
+                type: object
+                description: Quality-scaled open-interest capacity (V2 P2); used is read from the deployed clearing house, and is null when the chain read is unavailable
+                properties:
+                  capUsd:
+                    type: number
+                  usedUsd:
+                    type: number
+                    nullable: true
+                  headroomUsd:
+                    type: number
+                    nullable: true
+                  maxPositionUsd:
+                    type: number
+                required: [capUsd, usedUsd, headroomUsd, maxPositionUsd]
+              capabilities:
+                type: object
+                description: Full deterministic capability matrix from the risk policy
+                properties:
+                  canOpen:
+                    type: boolean
+                  canPlaceOrder:
+                    type: boolean
+                  canFill:
+                    type: boolean
+                  canClose:
+                    type: boolean
+                  canCancel:
+                    type: boolean
+                  liquidation:
+                    type: string
+                    enum: [NORMAL, SUPPRESSED]
+                  effectiveMaxLeverage:
+                    type: number
+                required: [canOpen, canPlaceOrder, canFill, canClose, canCancel, liquidation, effectiveMaxLeverage]
+            required: [symbol, referenceState, quality, ageSec, confBps, divergence, rr, feedSymbol, feedKind, dataState, oi, capabilities]
+        updatedAt:
+          type: number
+          description: Unix seconds this report was assembled
+      required: [sentinel, findings, provider, lastPollOkAt, pollFailures, poller, policyVersion, qualityVersion, sentinelVersion, executionVersion, fundingVersion, rrNote, chainIndex, markets, updatedAt]
+    PollFailureKind:
+      type: string
+      enum: [TIMEOUT, HTTP, TRANSPORT, PARSE, OTHER]
+      description: >-
+        Discriminated poll-failure kind. TIMEOUT is an AbortError/fetch timeout;
+        HTTP is a non-2xx answer (status recorded); TRANSPORT is a network-level
+        failure (DNS, socket, connection reset); PARSE is a JSON decode or body
+        shape failure; OTHER is anything else.
+    PollFailureKindCounts:
+      type: object
+      description: Cumulative failure count broken down by discriminated failure kind
+      properties:
+        TIMEOUT:
+          type: number
+        HTTP:
+          type: number
+        TRANSPORT:
+          type: number
+        PARSE:
+          type: number
+        OTHER:
+          type: number
+      required: [TIMEOUT, HTTP, TRANSPORT, PARSE, OTHER]
+    PollerSourceTelemetry:
+      type: object
+      description: Poll telemetry for one reference source, kept separate so a Hermes stall never blurs into a Benchmarks rate-limit
+      properties:
+        source:
+          type: string
+          enum: [PYTH_HERMES, PYTH_BENCHMARKS]
+        totalPolls:
+          type: number
+          description: Cumulative poll attempts (successes + empties + failures)
+        emptyPolls:
+          type: number
+          description: Polls that completed but yielded no usable price (not a success, not a failure)
+        successes:
+          type: number
+          description: Polls that completed with at least one usable price
+        failures:
+          type: number
+          description: Cumulative failed poll cycles for this source
+        byKind:
+          $ref: "#/components/schemas/PollFailureKindCounts"
+        consecutiveFailures:
+          type: number
+          description: Failures since the last success; resets to 0 on any successful poll
+        lastSuccessAtMs:
+          type: number
+          description: Unix milliseconds of the last successful poll, 0 when never
+        lastFailureAtMs:
+          type: number
+          description: Unix milliseconds of the last failed poll, 0 when never
+        lastFailureKind:
+          type: string
+          nullable: true
+          enum: [TIMEOUT, HTTP, TRANSPORT, PARSE, OTHER]
+        lastFailureStatus:
+          type: number
+          nullable: true
+          description: HTTP status of the last failure when kind is HTTP (e.g. 429), null otherwise
+        lastFailureMessage:
+          type: string
+          nullable: true
+          description: Last failure message, truncated to 120 chars with URLs/query strings redacted
+      required: [source, totalPolls, emptyPolls, successes, failures, byKind, consecutiveFailures, lastSuccessAtMs, lastFailureAtMs, lastFailureKind, lastFailureStatus, lastFailureMessage]
+    PollerTelemetry:
+      type: object
+      description: >-
+        Forensic reference-poll telemetry (V2 P1 observability). Cumulative and
+        never reset while the process runs; it explains WHICH source, symbol and
+        failure kind is behind the sentinel/pollFailures fields, so cumulative
+        failures can no longer pile up invisibly while the sentinel reads NORMAL.
+        Pure telemetry -- it raises no finding and changes no threshold.
+      properties:
+        totalPolls:
+          type: number
+        emptyPolls:
+          type: number
+        successes:
+          type: number
+        failures:
+          type: number
+        byKind:
+          $ref: "#/components/schemas/PollFailureKindCounts"
+        consecutiveFailures:
+          type: number
+        lastSuccessAtMs:
+          type: number
+        lastFailureAtMs:
+          type: number
+        lastFailureKind:
+          type: string
+          nullable: true
+          enum: [TIMEOUT, HTTP, TRANSPORT, PARSE, OTHER]
+        lastFailureStatus:
+          type: number
+          nullable: true
+        lastFailureMessage:
+          type: string
+          nullable: true
+        sources:
+          type: array
+          description: Per-source breakdown
+          items:
+            $ref: "#/components/schemas/PollerSourceTelemetry"
+        bySymbol:
+          type: array
+          description: Per-symbol failure counts, only where a failure is genuinely attributable to that symbol; a global fetch failure appears here for no symbol
+          items:
+            type: object
+            properties:
+              symbol:
+                type: string
+              byKind:
+                $ref: "#/components/schemas/PollFailureKindCounts"
+            required: [symbol, byKind]
+      required: [totalPolls, emptyPolls, successes, failures, byKind, consecutiveFailures, lastSuccessAtMs, lastFailureAtMs, lastFailureKind, lastFailureStatus, lastFailureMessage, sources, bySymbol]
+    ExecutionPreview:
+      type: object
+      description: Deterministic vault execution quote for one exact size (V2 P2). REFERENCE / MARK / EST. EXECUTION / SPREAD / IMPACT, plus the OI capacity context the impact derives from.
+      properties:
+        symbol:
+          type: string
+        mark:
+          type: number
+        reference:
+          type: number
+          nullable: true
+        estExecution:
+          type: number
+          description: Cent-rounded price this size would execute at right now
+        baseSpreadBps:
+          type: number
+          description: Floor + Reference Quality adder + bounded confidence share
+        impactBps:
+          type: number
+          description: Linear in the order's share of market OI capacity
+        totalCostBps:
+          type: number
+        notionalUsd:
+          type: number
+        oiCapUsd:
+          type: number
+        oiUsedUsd:
+          type: number
+          nullable: true
+          description: Open interest the clearing house is carrying for this market, both sides, in USD; null when the chain read is unavailable
+        oiHeadroomUsd:
+          type: number
+          nullable: true
+          description: Capacity remaining under the cap; null when open interest could not be read
+        maxPositionUsd:
+          type: number
+        quality:
+          $ref: "#/components/schemas/ReferenceQuality"
+        executionVersion:
+          type: string
+      required: [symbol, mark, reference, estExecution, baseSpreadBps, impactBps, totalCostBps, notionalUsd, oiCapUsd, oiUsedUsd, oiHeadroomUsd, maxPositionUsd, quality, executionVersion]
+    FillReceipt:
+      type: object
+      properties:
+        id:
+          type: number
+        positionId:
+          type: number
+        kind:
+          type: string
+          enum: [OPEN, CLOSE, LIQUIDATION]
+        createdAt:
+          type: number
+          description: Unix seconds
+        receipt:
+          $ref: "#/components/schemas/ReferenceReceipt"
+      required: [id, positionId, kind, createdAt, receipt]
+    ReferenceReceipt:
+      type: object
+      description: Canonical per-fill reference receipt (V2 directive section 39). Everything needed to reproduce the fill's pricing and policy context. sourceUpdateHash is the sha256 of the exact Hermes binary payload the reference cycle parsed -- it binds MIDNAT's parse to exact source bytes, it does NOT claim independent Pyth network verification.
+      properties:
+        schema:
+          type: string
+        createdAt:
+          type: number
+        symbol:
+          type: string
+        kind:
+          type: string
+        side:
+          type: string
+        notionalUsd:
+          type: number
+        provider:
+          type: string
+        feedId:
+          type: string
+          nullable: true
+        feedSymbol:
+          type: string
+        feedKind:
+          type: string
+        publishTime:
+          type: number
+          nullable: true
+        referencePrice:
+          type: number
+          nullable: true
+        confBps:
+          type: number
+          nullable: true
+        referenceState:
+          type: string
+        referenceQuality:
+          type: object
+          properties:
+            state:
+              $ref: "#/components/schemas/ReferenceQuality"
+            reasons:
+              type: array
+              items:
+                type: string
+          required: [state, reasons]
+        mark:
+          type: number
+        divergenceBps:
+          type: number
+          nullable: true
+        sourceUpdateHash:
+          type: string
+          nullable: true
+        execution:
+          type: object
+          nullable: true
+          description: Null for liquidations (settled at stored liq price, not a quoted execution)
+          properties:
+            baseSpreadBps:
+              type: number
+            impactBps:
+              type: number
+            totalCostBps:
+              type: number
+            execPrice:
+              type: number
+            isBuy:
+              type: boolean
+            version:
+              type: string
+          required: [baseSpreadBps, impactBps, totalCostBps, execPrice, isBuy, version]
+        versions:
+          type: object
+          properties:
+            policy:
+              type: string
+            quality:
+              type: string
+            sentinel:
+              type: string
+            execution:
+              type: string
+            funding:
+              type: string
+          required: [policy, quality, sentinel, execution, funding]
+      required: [schema, createdAt, symbol, kind, side, notionalUsd, provider, feedId, feedSymbol, feedKind, publishTime, referencePrice, confBps, referenceState, referenceQuality, mark, divergenceBps, sourceUpdateHash, execution, versions]
+    Candle:
+      type: object
+      properties:
+        t:
+          type: number
+          description: Bucket start, unix seconds
+        o:
+          type: number
+        h:
+          type: number
+        l:
+          type: number
+        c:
+          type: number
+      required: [t, o, h, l, c]
+    LeverageCap:
+      type: object
+      properties:
+        symbol:
+          type: string
+        maxLeverage:
+          type: number
+        reason:
+          type: string
+          description: One-line engine explanation for the current cap
+      required: [symbol, maxLeverage, reason]
+    MarketStateReport:
+      type: object
+      properties:
+        regime:
+          type: string
+          enum: [LIVE, AFTER_HOURS, WEEKEND, HALTED]
+          description: Global engine regime
+        headline:
+          type: string
+          description: One-line human readable engine summary
+        leverageCaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeverageCap"
+        nextTransition:
+          type: object
+          properties:
+            regime:
+              type: string
+              enum: [LIVE, AFTER_HOURS, WEEKEND, HALTED]
+            at:
+              type: number
+              description: Unix seconds of next scheduled regime change
+          required: [regime, at]
+        underlying:
+          type: object
+          description: Underlying US cash equity market session state
+          properties:
+            state:
+              type: string
+              enum: [OPEN, CLOSED]
+            changesAt:
+              type: number
+              description: Unix seconds when the underlying session state next flips
+          required: [state, changesAt]
+        reference:
+          type: object
+          description: Reference layer health, including SHADOW markets still in their gating phase
+          properties:
+            provider:
+              type: string
+              enum: [PYTH_HERMES]
+            lastPollOkAt:
+              type: number
+              description: Unix milliseconds of the last successful reference poll, 0 when never
+            marketsCurrent:
+              type: number
+            marketsStale:
+              type: number
+            marketsUnavailable:
+              type: number
+            markets:
+              type: array
+              items:
+                type: object
+                properties:
+                  symbol:
+                    type: string
+                  listingStatus:
+                    type: string
+                    enum: [DRAFT, SHADOW, ACTIVE, SUSPENDED, DELISTING]
+                  referenceState:
+                    type: string
+                    enum: [CURRENT, AGING, TRANSITIONING, STALE, UNAVAILABLE]
+                  feedSymbol:
+                    type: string
+                  feedKind:
+                    type: string
+                    enum: [EQUITY_SESSION, TOKENIZED_24_7, SIM]
+                  ageSec:
+                    type: number
+                    nullable: true
+                  dataState:
+                    type: string
+                    enum: [REAL, SIM, BOOT]
+                  referenceQuality:
+                    $ref: "#/components/schemas/ReferenceQuality"
+                required: [symbol, listingStatus, referenceState, feedSymbol, feedKind, ageSec, dataState, referenceQuality]
+          required: [provider, lastPollOkAt, marketsCurrent, marketsStale, marketsUnavailable, markets]
+        conditions:
+          type: array
+          description: Deterministic EXECUTION CONDITIONS per market plus the rail ladder state the product renders. Product-owned classification; the model may reference these states but never decides them.
+          items:
+            $ref: "#/components/schemas/MarketExecutionConditions"
+        historyStartedAt:
+          type: [number, "null"]
+          description: Unix seconds the deterministic state history observer started. Windows reaching further back than this are reported as not covered instead of implying a quiet past.
+        policyVersion:
+          type: string
+          description: Version tag of the deterministic risk policy that produced leverage caps and reference states
+        updatedAt:
+          type: number
+          description: Unix seconds of last engine update
+      required:
+        - regime
+        - headline
+        - leverageCaps
+        - nextTransition
+        - underlying
+        - reference
+        - conditions
+        - historyStartedAt
+        - policyVersion
+        - updatedAt
+    MarketExecutionConditions:
+      type: object
+      properties:
+        symbol:
+          type: string
+        state:
+          type: string
+          enum: [ORDERLY, ELEVATED, RESTRICTED, UNAVAILABLE]
+        railStatus:
+          type: string
+          enum: [ORDERLY, WATCH, RESTRICTED]
+        reasons:
+          type: array
+          items:
+            type: string
+          description: Short deterministic phrases; empty when ORDERLY
+        version:
+          type: string
+      required: [symbol, state, railStatus, reasons, version]
+    OraclePrice:
+      type: object
+      properties:
+        symbol:
+          type: string
+        price:
+          type: number
+          description: Median oracle price in USD
+        priceE8:
+          type: string
+          description: Exact signed fixed point price (1e8), the integer the EIP-712 signature covers
+        confidenceBps:
+          type: number
+          description: Confidence band width in basis points; the real Pyth interval when the reference is CURRENT, widened deterministically when stale or simulated
+        source:
+          type: object
+          description: Real provenance of the signed mark, no fabricated redundancy
+          properties:
+            provider:
+              type: string
+              enum: [PYTH_HERMES, MIDNAT_SIM]
+            feedSymbol:
+              type: string
+            feedKind:
+              type: string
+              enum: [EQUITY_SESSION, TOKENIZED_24_7, SIM]
+            state:
+              type: string
+              enum: [CURRENT, AGING, STALE, UNAVAILABLE]
+              description: Base freshness of the signed mark's source feed (transitions are a policy overlay, never part of a signed report)
+            ageSec:
+              type: number
+              nullable: true
+          required: [provider, feedSymbol, feedKind, state, ageSec]
+        timestamp:
+          type: number
+          description: Report time, unix seconds
+        signature:
+          type: string
+          description: EIP-712 signature of the report (hex)
+        signer:
+          type: string
+          description: Oracle signer address
+      required:
+        - symbol
+        - price
+        - priceE8
+        - confidenceBps
+        - source
+        - timestamp
+        - signature
+        - signer
+    VaultStats:
+      type: object
+      description: >-
+        Vault economics, read from the deployed vault and clearing house. Every
+        figure is either sourced from a contract view or reported as absent.
+        There is no seeded liquidity: when no capital layer is deployed, or the
+        chain does not answer, dataState is UNAVAILABLE and every figure is
+        null rather than an invented placeholder or a misleading zero. An empty
+        vault reports zero; an unreadable one reports null.
+      properties:
+        dataState:
+          type: string
+          enum: [REAL, UNAVAILABLE]
+          description: >-
+            REAL means every non-null figure below is read from the deployed
+            contracts. Individual figures may still be null on a REAL response
+            when the quantity itself is unmeasurable; unavailableReason names
+            them. UNAVAILABLE means no figure could be measured at all.
+        unavailableReason:
+          type: string
+          nullable: true
+          description: >-
+            Explains any null figure in this response: why nothing could be
+            measured when dataState is UNAVAILABLE, or which individual figures
+            are unmeasurable and why when dataState is REAL. Null only when
+            every figure carries a value.
+        tvl:
+          type: number
+          nullable: true
+          description: >-
+            Total value locked: MidnatVault.totalAssets(), denominated in the
+            deployed collateral token. Custodied collateral, not marked for
+            open trader PnL. Null when the vault could not be read.
+        utilizationPct:
+          type: number
+          nullable: true
+          description: >-
+            Open interest as a percentage of vault risk capacity:
+            clearing house totalOiE6 / capacity x 100. Null when the vault
+            could not be read, or when capacity is zero, since a share of
+            nothing is undefined rather than zero percent.
+        apr7d:
+          type: number
+          nullable: true
+          description: >-
+            Trailing 7 day APR in percent, realised only. Null until the vault
+            has genuinely earned yield over a full window; never a projection.
+        pnl30d:
+          type: number
+          nullable: true
+          description: Realised vault PnL over 30 days in the collateral token; null when unavailable
+        capacity:
+          type: number
+          nullable: true
+          description: >-
+            Maximum vault capacity in the collateral token, derived from
+            deployed capital and risk limits; null when unavailable.
+        blockNumber:
+          type: number
+          nullable: true
+          description: >-
+            The chain block this response's figures were read at. It lets an
+            auditor pin a comparison to one block instead of comparing chain
+            state read at one moment against this response read at another, so
+            any difference is an accounting fact rather than the chain having
+            advanced between the two reads. Null when the vault could not be
+            read, since a block cannot be named for a figure that was not read.
+      required:
+        [dataState, unavailableReason, tvl, utilizationPct, apr7d, pnl30d, capacity, blockNumber]
+    ExchangeStats:
+      type: object
+      description: >
+        Exchange-wide activity, counted from the deployed clearing house: open
+        interest from its aggregates, trades and traders replayed from its
+        trade events. Null means the chain could not be read or the replay does
+        not yet cover the window; it never means zero.
+      properties:
+        volume24h:
+          type: number
+          nullable: true
+        trades24h:
+          type: number
+          nullable: true
+        totalOpenInterest:
+          type: number
+          nullable: true
+        activeTraders24h:
+          type: number
+          nullable: true
+        marketsListed:
+          type: number
+          description: >
+            Markets the deployed clearing house lists, which is the same
+            authority that decides whether a position can be opened. Symbols
+            the reference engine can price but the protocol has not listed are
+            not counted: a market nobody can trade is not a listed market.
+      required:
+        - volume24h
+        - trades24h
+        - totalOpenInterest
+        - activeTraders24h
+        - marketsListed
+    WalletSettledTrade:
+      type: object
+      description: >
+        One settled position for a wallet, from a PositionClosed or
+        PositionLiquidated event. realizedPnl is the exact PnL the contract
+        settled; null means the row was indexed before the pnl column existed
+        and the amount is unknown, never that the trade broke even.
+      properties:
+        txHash:
+          type: string
+          description: The settling transaction, checkable on the explorer.
+        kind:
+          type: string
+          enum: [CLOSED, LIQUIDATED]
+        positionId:
+          type: number
+          description: The clearing house position id.
+        symbol:
+          type: string
+        notionalUsd:
+          type: number
+          description: Position notional in USD, as the contract recorded it.
+        realizedPnl:
+          type: number
+          nullable: true
+          description: Realised PnL in USD as settled on chain; null when unknown.
+        atSec:
+          type: number
+          description: Settlement block time, unix seconds.
+      required:
+        - txHash
+        - kind
+        - positionId
+        - symbol
+        - notionalUsd
+        - realizedPnl
+        - atSec
+    WalletSettledHistory:
+      type: object
+      description: >
+        A wallet's settled trade history. dataState REAL carries the trades and
+        totals; UNAVAILABLE means the on-chain event replay does not yet cover
+        the whole chain, so nothing is reported rather than an undercount.
+      properties:
+        dataState:
+          type: string
+          enum: [REAL, UNAVAILABLE]
+        unavailableReason:
+          type: string
+          nullable: true
+          description: Why the history is UNAVAILABLE; null when REAL.
+        trades:
+          type: array
+          nullable: true
+          description: Settled trades newest first; null when UNAVAILABLE.
+          items:
+            $ref: "#/components/schemas/WalletSettledTrade"
+        realizedPnlTotal:
+          type: number
+          nullable: true
+          description: >
+            Sum of realised PnL over every settled trade for this wallet, in
+            USD, carried at the contract's own E6 precision (a sub-cent
+            settlement is not rounded away here). Null when UNAVAILABLE, and
+            null when any settled trade carries an unknown realisedPnl, since
+            a sum that silently drops those rows is not the wallet's total.
+        count:
+          type: number
+          nullable: true
+          description: Total settled trades for this wallet; null when UNAVAILABLE.
+      required:
+        - dataState
+        - unavailableReason
+        - trades
+        - realizedPnlTotal
+        - count
+    TradeDetailOpenLeg:
+      type: object
+      description: >
+        The opening half of a position, from the PositionOpened event. Every
+        field is an event argument, scaled to USD or price units and nothing
+        else.
+      properties:
+        atSec:
+          type: number
+          description: Block time of the opening transaction, unix seconds.
+        txHash:
+          type: string
+        execPrice:
+          type: number
+          description: The price the trader was filled at, after the book's spread.
+        markPrice:
+          type: number
+          description: The anchored mark the contract priced that fill against.
+        notionalUsd:
+          type: number
+        collateralUsd:
+          type: number
+        leverage:
+          type: number
+          nullable: true
+          description: Notional over collateral; null when collateral was zero.
+        units:
+          type: number
+          description: Units the position holds, as the contract recorded them.
+        feeUsd:
+          type: number
+          description: Opening fee charged by the contract.
+      required:
+        - atSec
+        - txHash
+        - execPrice
+        - markPrice
+        - notionalUsd
+        - collateralUsd
+        - leverage
+        - units
+        - feeUsd
+    TradeDetailSettleLeg:
+      type: object
+      description: >
+        The settling half, from PositionClosed or PositionLiquidated. execPrice
+        is null on a liquidation because that event carries no separate
+        execution price, never because the fill was free.
+      properties:
+        atSec:
+          type: number
+          description: Block time of the settling transaction, unix seconds.
+        txHash:
+          type: string
+        execPrice:
+          type: number
+          nullable: true
+        markPrice:
+          type: number
+        realizedPnl:
+          type: number
+          description: The int256 PnL the contract settled, in USD.
+        fundingUsd:
+          type: number
+          description: Funding carried over the position's life; positive means paid.
+        feeUsd:
+          type: number
+          description: Closing fee, or the liquidation fee paid to the keeper.
+        payoutUsd:
+          type: number
+          description: >
+            The settlement equity the contract owed on this position. It is
+            what the position was worth, not necessarily what was credited:
+            see creditedUsd and deferredUsd.
+        creditedUsd:
+          type: number
+          description: >
+            What actually reached the trader's balance at settlement. Equals
+            payoutUsd whenever the vault could fund the whole claim.
+        deferredUsd:
+          type: number
+          description: >
+            The part of the payout the vault could not fund, recorded on chain
+            as a senior deferred claim the trader collects later (never a
+            haircut). Zero on an ordinary settlement.
+        liquidator:
+          type: string
+          nullable: true
+          description: The keeper that liquidated it; null on an ordinary close.
+      required:
+        - atSec
+        - txHash
+        - execPrice
+        - markPrice
+        - realizedPnl
+        - fundingUsd
+        - feeUsd
+        - payoutUsd
+        - creditedUsd
+        - deferredUsd
+        - liquidator
+    TradeDetailRecord:
+      type: object
+      description: >
+        One position's whole life. A leg can be absent with a reason: an open
+        mined before the replay started cannot be read from the index, and a
+        receipt the node will not serve right now is withheld rather than
+        guessed. Absent is never rendered as zero.
+      properties:
+        positionId:
+          type: number
+        symbol:
+          type: string
+        side:
+          type: string
+          nullable: true
+          enum: [LONG, SHORT]
+          description: Null when the opening event could not be read.
+        state:
+          type: string
+          enum: [OPEN, CLOSED, LIQUIDATED]
+        open:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/TradeDetailOpenLeg"
+        openReason:
+          type: string
+          nullable: true
+          description: Why the opening leg is absent; null when present.
+        settle:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/TradeDetailSettleLeg"
+        settleReason:
+          type: string
+          nullable: true
+          description: >
+            Why the settling leg is absent on a settled position; null when
+            present and null while the position is still open.
+        holdingSec:
+          type: number
+          nullable: true
+          description: Seconds held. Null unless both ends were read.
+        feesTotalUsd:
+          type: number
+          nullable: true
+          description: >
+            Fees the contract charged across the legs that were read. Null when
+            a leg is unreadable, since a partial fee total understates cost.
+        returnOnCollateralPct:
+          type: number
+          nullable: true
+          description: Realised PnL as a percentage of the collateral posted.
+      required:
+        - positionId
+        - symbol
+        - side
+        - state
+        - open
+        - openReason
+        - settle
+        - settleReason
+        - holdingSec
+        - feesTotalUsd
+        - returnOnCollateralPct
+    WalletTradeDetail:
+      type: object
+      description: >
+        A position's full record, or UNAVAILABLE when the chain replay is
+        incomplete or the position is not this wallet's.
+      properties:
+        dataState:
+          type: string
+          enum: [REAL, UNAVAILABLE]
+        unavailableReason:
+          type: string
+          nullable: true
+        trade:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/TradeDetailRecord"
+      required:
+        - dataState
+        - unavailableReason
+        - trade
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    ApiLimitError:
+      type: object
+      description: A fair-use refusal. Carries the reason and the wait so the client can say what is happening instead of guessing, and never presents it as a fault of the trader.
+      properties:
+        error:
+          type: string
+        reason:
+          type: string
+          enum: [USER_BUDGET, SERVICE_BUDGET, PROVIDER_CAPACITY, BURST, NETWORK_LIMIT, NETWORK_ABUSE, CONCURRENCY]
+        retryAfterSec:
+          type: number
+          description: Seconds until the same request would be accepted
+      required: [error, reason, retryAfterSec]
+    IntelligenceUsage:
+      type: object
+      description: Present only when model interpretation is limited right now or the remaining allowance is nearly spent. Absent on a normal answer, because a permanent usage meter would turn curiosity into budgeting.
+      properties:
+        modelLimited:
+          type: boolean
+          description: True when this answer was produced without a model pass because an allowance, the service budget or upstream capacity was unavailable
+        reason:
+          type: string
+          enum: [USER_BUDGET, SERVICE_BUDGET, PROVIDER_CAPACITY, BURST, NETWORK_LIMIT, NETWORK_ABUSE, CONCURRENCY]
+        retryAfterSec:
+          type: number
+        unitsRemaining:
+          type: number
+          description: Whole interpretation units left in this actor's allowance
+        nextUnitAt:
+          type: number
+          description: Unix ms when the next whole unit refills
+        nearLimit:
+          type: boolean
+      required: [modelLimited, nearLimit]
+    AiTelemetry:
+      type: object
+      properties:
+        regime:
+          type: string
+          enum: [LIVE, AFTER_HOURS, WEEKEND, HALTED]
+        mark:
+          type: number
+        cashClose:
+          type: [number, "null"]
+        changePct24h:
+          type: [number, "null"]
+        fundingHourlyPct:
+          type: [number, "null"]
+          description: Hourly funding the clearing house charges, null when the chain read failed. Null is unknown, never calm.
+        openInterestLong:
+          type: [number, "null"]
+          description: Chain open interest, null when the clearing house could not be read
+        openInterestShort:
+          type: [number, "null"]
+          description: Chain open interest, null when the clearing house could not be read
+        maxLeverage:
+          type: number
+        volScale:
+          type: number
+        underlyingState:
+          type: string
+          enum: [OPEN, CLOSED]
+        nextTransitionAt:
+          type: number
+        referenceState:
+          type: string
+          enum: [CURRENT, AGING, TRANSITIONING, STALE, UNAVAILABLE]
+        referenceQuality:
+          type: string
+          enum: [HIGH, MODERATE, LOW, UNAVAILABLE]
+        divergenceBps:
+          type: [number, "null"]
+        sentinel:
+          type: string
+          enum: [NORMAL, WATCH, ALERT]
+      required: [regime, mark, cashClose, changePct24h, fundingHourlyPct, openInterestLong, openInterestShort, maxLeverage, volScale, underlyingState, nextTransitionAt, referenceState, referenceQuality, divergenceBps, sentinel]
+    AnalysisSnapshot:
+      type: object
+      description: Immutable material context an analysis was generated under. The client re-evaluates freshness against live data using exactly these fields, so an analysis can age out or be invalidated but never silently mutate.
+      properties:
+        generatedAt:
+          type: number
+          description: Unix seconds the words were generated
+        dataThrough:
+          type: number
+          description: Unix seconds of the newest fact the analysis saw
+        markAtAnalysis:
+          type: number
+          description: Mark price at analysis time; drift is measured against this
+        driftThresholdBps:
+          type: number
+          description: Volatility-aware drift threshold captured at analysis time
+        referenceState:
+          type: string
+        referenceSourceKind:
+          type: string
+          description: Feed class at analysis time, EQUITY_SESSION or TOKENIZED_24_7 or SIM
+        quality:
+          type: string
+        sentinel:
+          type: string
+        regime:
+          type: string
+        effectiveMaxLeverage:
+          type: number
+        canOpen:
+          type: boolean
+      required: [generatedAt, dataThrough, markAtAnalysis, driftThresholdBps, referenceState, referenceSourceKind, quality, sentinel, regime, effectiveMaxLeverage, canOpen]
+    FreshnessEcho:
+      type: object
+      description: Freshness policy echo so server and client apply one identical law when deciding CURRENT versus OUTDATED.
+      properties:
+        currentWindowSec:
+          type: number
+          description: Age inside which an unchanged-context analysis reads plainly CURRENT
+        outdatedAfterSec:
+          type: number
+          description: Hard age wall beyond which any analysis is OUTDATED
+      required: [currentWindowSec, outdatedAfterSec]
+    AiAssessment:
+      type: object
+      description: One market's desk interpretation. Prose is either language-validated model output (source MODEL) or deterministic copy (source DETERMINISTIC). riskFlags are always computed deterministically by the engine, never by the model.
+      properties:
+        symbol:
+          type: string
+        source:
+          type: string
+          enum: [MODEL, DETERMINISTIC]
+        marketRead:
+          type: string
+          description: What this market is doing right now, one or two factual sentences
+        whatMatters:
+          type: string
+          description: Optional single sentence naming the condition that actually constrains decisions
+        conditionChange:
+          type: string
+          description: Optional single sentence, only present when the deterministic state history recorded a transition
+        riskFlags:
+          type: array
+          items:
+            type: string
+          description: Canonical deterministic flags computed by the engine
+        telemetry:
+          $ref: "#/components/schemas/AiTelemetry"
+        snapshot:
+          $ref: "#/components/schemas/AnalysisSnapshot"
+        inputsHash:
+          type: string
+          description: sha256 over the exact telemetry JSON the model saw
+        outputHash:
+          type: string
+          description: sha256 over the exact model output JSON; empty string for fully deterministic assessments
+        generatedAt:
+          type: number
+      required: [symbol, source, marketRead, riskFlags, telemetry, snapshot, inputsHash, outputHash, generatedAt]
+    AiDeskState:
+      type: object
+      properties:
+        lastAttemptAt:
+          type: number
+          description: Unix seconds of the most recent refresh attempt, success or not
+        lastError:
+          type: string
+          description: Present when the most recent refresh attempt failed
+        lastRefreshReason:
+          type: string
+          description: Why the last published pass ran, SCHEDULED or EVENT or BOOT_RETRY
+        model:
+          type: string
+        updatedAt:
+          type: number
+          description: Unix seconds of the last successful assessment, 0 while warming up
+        intervalSec:
+          type: number
+        freshness:
+          $ref: "#/components/schemas/FreshnessEcho"
+        assessments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiAssessment"
+      required: [model, updatedAt, intervalSec, assessments, lastAttemptAt, freshness]
+    IntegrityFinding:
+      type: object
+      description: One active watchdog finding referenced by an integrity verdict.
+      properties:
+        code:
+          type: string
+        severity:
+          type: string
+          enum: [WARN, CRIT]
+      required: [code, severity]
+    IntegrityEvidence:
+      type: object
+      description: The deterministic truth surface for one market at verdict time. This exact object is what the verdict signature commits to, via keccak256 over its canonical JSON, so a verifier can recompute the hash from what is published here. Null means unread or not applicable, never zero.
+      properties:
+        symbol:
+          type: string
+        asOf:
+          type: number
+        referenceState:
+          type: string
+        referenceAgeSec:
+          type: number
+          nullable: true
+        referenceConfBps:
+          type: number
+          nullable: true
+        referenceProvider:
+          type: string
+        referenceFeed:
+          type: string
+        referenceFeedKind:
+          type: string
+        referenceCoverage:
+          type: string
+        wiredFeeds:
+          type: number
+        quality:
+          type: string
+        qualityReasons:
+          type: array
+          items:
+            type: string
+        transitionKind:
+          type: string
+          nullable: true
+        transitionGapBps:
+          type: number
+          nullable: true
+        markPrice:
+          type: number
+          nullable: true
+        divergenceBps:
+          type: number
+          nullable: true
+        divergenceSustainedTicks:
+          type: number
+          nullable: true
+        rrDeviationBps:
+          type: number
+          nullable: true
+        rrAgeSec:
+          type: number
+          nullable: true
+        regime:
+          type: string
+        underlyingSession:
+          type: string
+          enum: [OPEN, CLOSED]
+        sentinel:
+          type: string
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntegrityFinding"
+        canOpen:
+          type: boolean
+        effectiveMaxLeverage:
+          type: number
+        blockCode:
+          type: string
+        anchorEnabled:
+          type: boolean
+        anchorLive:
+          type: boolean
+          nullable: true
+        anchorStalenessSec:
+          type: number
+          nullable: true
+        signerAuthorized:
+          type: boolean
+          nullable: true
+        chainReadAgeSec:
+          type: number
+          nullable: true
+      required:
+        [
+          symbol,
+          asOf,
+          referenceState,
+          referenceAgeSec,
+          referenceConfBps,
+          referenceProvider,
+          referenceFeed,
+          referenceFeedKind,
+          referenceCoverage,
+          wiredFeeds,
+          quality,
+          qualityReasons,
+          transitionKind,
+          transitionGapBps,
+          markPrice,
+          divergenceBps,
+          divergenceSustainedTicks,
+          rrDeviationBps,
+          rrAgeSec,
+          regime,
+          underlyingSession,
+          sentinel,
+          findings,
+          canOpen,
+          effectiveMaxLeverage,
+          blockCode,
+          anchorEnabled,
+          anchorLive,
+          anchorStalenessSec,
+          signerAuthorized,
+          chainReadAgeSec,
+        ]
+    IntegrityVerdict:
+      type: object
+      description: One signed asset integrity verdict. severity is never below floor; when they differ the officer escalated and the finding says why. source DETERMINISTIC means the model was unavailable or its sentence failed validation, in which case the published sentence is built from the deterministic drivers.
+      properties:
+        symbol:
+          type: string
+        severity:
+          type: string
+          enum: [CLEAR, WATCH, IMPAIRED]
+        floor:
+          type: string
+          enum: [CLEAR, WATCH, IMPAIRED]
+          description: Severity the deterministic stack computed on its own; the officer can raise this but never lower it
+        escalated:
+          type: boolean
+        source:
+          type: string
+          enum: [MODEL, DETERMINISTIC]
+        finding:
+          type: string
+        reasons:
+          type: array
+          items:
+            type: string
+          description: Deterministic driver codes behind the floor, worst first
+        drivers:
+          type: array
+          items:
+            type: string
+          description: Evidence field names the officer cited, validated against the evidence object
+        evidence:
+          $ref: "#/components/schemas/IntegrityEvidence"
+        evidenceHash:
+          type: string
+          description: keccak256 over the canonical evidence JSON
+        findingHash:
+          type: string
+          description: keccak256 over the exact published finding text
+        timestamp:
+          type: number
+        signature:
+          type: string
+          description: EIP-712 signature over the verdict struct, by the oracle signer
+        inputsHash:
+          type: string
+        outputHash:
+          type: string
+          description: sha256 over the exact model output; empty string when the verdict is deterministic
+      required:
+        [
+          symbol,
+          severity,
+          floor,
+          escalated,
+          source,
+          finding,
+          reasons,
+          drivers,
+          evidence,
+          evidenceHash,
+          findingHash,
+          timestamp,
+          signature,
+          inputsHash,
+          outputHash,
+        ]
+    IntegrityDomain:
+      type: object
+      description: EIP-712 domain the verdict signatures were produced under. Identical to the domain used for signed price reports, so both verify against the same on-chain signer.
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        chainId:
+          type: number
+      required: [name, version, chainId]
+    AssetIntegrityState:
+      type: object
+      properties:
+        model:
+          type: string
+        updatedAt:
+          type: number
+          description: Unix seconds of the last published pass, 0 while warming up
+        intervalSec:
+          type: number
+        lastAttemptAt:
+          type: number
+        lastError:
+          type: string
+          description: Present when the most recent pass failed; the verdicts below are then the last good ones
+        lastRefreshReason:
+          type: string
+        worst:
+          type: string
+          enum: [CLEAR, WATCH, IMPAIRED]
+          description: Worst published severity across markets
+        signer:
+          type: string
+        signerMode:
+          type: string
+          enum: [persistent, ephemeral]
+        domain:
+          $ref: "#/components/schemas/IntegrityDomain"
+        verdictType:
+          type: string
+          description: The EIP-712 type string, so a verifier needs no external documentation
+        verdicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntegrityVerdict"
+      required:
+        [model, updatedAt, intervalSec, lastAttemptAt, worst, signer, signerMode, domain, verdictType, verdicts]
+    OrderIntelligenceRequest:
+      type: object
+      properties:
+        requestId:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Client-generated id echoed back verbatim; the client uses it to discard late responses after the draft or market changed
+        symbol:
+          type: string
+          minLength: 1
+        side:
+          type: string
+          enum: [LONG, SHORT]
+        leverage:
+          type: number
+          exclusiveMinimum: 0
+        collateralUsd:
+          type: number
+          exclusiveMinimum: 0
+        orderType:
+          type: string
+          enum: [MARKET, LIMIT]
+        limitPrice:
+          type: number
+          exclusiveMinimum: 0
+      required: [requestId, symbol, side, leverage, collateralUsd, orderType]
+    OrderRead:
+      type: object
+      description: The renderable ORDER READ, four labeled sections of exactly one sentence each. Either validated model output or deterministic copy; both obey the same language contract (no advice, no invented labels, no em dashes, strict length caps). Numbers live in the deterministic fact pack, never only in this prose.
+      properties:
+        structure:
+          type: string
+          description: What this order is, one sentence on size, leverage and liquidation geometry
+        execution:
+          type: string
+          description: Entry cost and funding for this size, one sentence
+        marketContext:
+          type: string
+          description: Reference and regime conditions this order prices under, one sentence
+        sensitivity:
+          type: string
+          description: What an adverse move does to this position, one sentence
+      required: [structure, execution, marketContext, sensitivity]
+    OrderIntelligenceFactPack:
+      type: object
+      description: The exact deterministic context the analysis is bound to. Every number the model may mention comes from here; the model may interpret but never recalculate.
+      properties:
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [LONG, SHORT]
+        orderType:
+          type: string
+          enum: [MARKET, LIMIT]
+        leverage:
+          type: number
+        collateralUsd:
+          type: number
+        notionalUsd:
+          type: number
+        limitPrice:
+          type: [number, "null"]
+        entryPrice:
+          type: number
+        markPrice:
+          type: number
+        referencePrice:
+          type: [number, "null"]
+        referenceState:
+          type: string
+          enum: [CURRENT, AGING, TRANSITIONING, STALE, UNAVAILABLE]
+        referenceQuality:
+          type: string
+          enum: [HIGH, MODERATE, LOW, UNAVAILABLE]
+        referenceProvider:
+          type: string
+        feedSymbol:
+          type: string
+        referenceAgeSec:
+          type: [number, "null"]
+        divergenceBps:
+          type: [number, "null"]
+        underlyingSession:
+          type: string
+          enum: [OPEN, CLOSED]
+        regime:
+          type: string
+          enum: [LIVE, AFTER_HOURS, WEEKEND, HALTED]
+        sentinel:
+          type: string
+          enum: [NORMAL, WATCH, ALERT]
+        maxLeverage:
+          type: number
+        atLeverageCap:
+          type: boolean
+        canOpen:
+          type: boolean
+        blockCode:
+          type: [string, "null"]
+        blockMessage:
+          type: [string, "null"]
+        liqPrice:
+          type: [number, "null"]
+        liqDistancePct:
+          type: [number, "null"]
+        fundingRateHourlyPct:
+          type: [number, "null"]
+          description: Hourly funding rate the deployed clearing house is charging, in percent; null when the chain read is unavailable
+        fundingPerDayUsd:
+          type: [number, "null"]
+          description: Funding this position would pay (positive) or earn (negative) per day at that rate; null when the rate could not be read
+        fundingPerDayPctOfCollateral:
+          type: [number, "null"]
+        spreadBps:
+          type: [number, "null"]
+        impactBps:
+          type: [number, "null"]
+        totalCostBps:
+          type: [number, "null"]
+        riskFlags:
+          type: array
+          items:
+            type: string
+          description: Canonical deterministic flags; the only flags any surface may display
+        asOf:
+          type: number
+      required: [symbol, side, orderType, leverage, collateralUsd, notionalUsd, limitPrice, entryPrice, markPrice, referencePrice, referenceState, referenceQuality, referenceProvider, feedSymbol, referenceAgeSec, divergenceBps, underlyingSession, regime, sentinel, maxLeverage, atLeverageCap, canOpen, blockCode, blockMessage, liqPrice, liqDistancePct, fundingRateHourlyPct, fundingPerDayUsd, fundingPerDayPctOfCollateral, spreadBps, impactBps, totalCostBps, riskFlags, asOf]
+    OrderIntelligenceMeta:
+      type: object
+      properties:
+        analysisContextHash:
+          type: string
+          description: sha256 over the canonical fact pack plus engine versions; the immutable identity this analysis is bound to
+        inputsHash:
+          type: string
+          description: sha256 over the exact user message sent to the model, or over the canonical fact pack when no model ran
+        outputHash:
+          type: string
+          description: sha256 over the exact raw model completion; absent when no model ran
+        model:
+          type: string
+          description: Present only when the analysis came from a model pass
+        generatedAt:
+          type: number
+        policyVersion:
+          type: string
+        riskEngineVersion:
+          type: string
+        intelVersion:
+          type: string
+      required: [analysisContextHash, inputsHash, generatedAt, policyVersion, riskEngineVersion, intelVersion]
+    OrderIntelligence:
+      type: object
+      properties:
+        requestId:
+          type: string
+        symbol:
+          type: string
+        source:
+          type: string
+          enum: [MODEL, DETERMINISTIC]
+        stateLabel:
+          type: string
+          description: Deterministic state label, e.g. WEEKEND REFERENCE or REFERENCE STALE
+        rejectedReason:
+          type: string
+          description: Present when a model pass was attempted and its output was replaced by deterministic copy; a short machine code such as NUMERIC_MISMATCH
+        read:
+          $ref: "#/components/schemas/OrderRead"
+        factPack:
+          $ref: "#/components/schemas/OrderIntelligenceFactPack"
+        snapshot:
+          $ref: "#/components/schemas/AnalysisSnapshot"
+        freshness:
+          $ref: "#/components/schemas/FreshnessEcho"
+        usage:
+          $ref: "#/components/schemas/IntelligenceUsage"
+        meta:
+          $ref: "#/components/schemas/OrderIntelligenceMeta"
+      required: [requestId, symbol, source, stateLabel, read, factPack, snapshot, freshness, meta]
+    IntelligenceChangeEvent:
+      type: object
+      properties:
+        id:
+          type: number
+        at:
+          type: number
+          description: Unix seconds the transition was observed
+        scope:
+          type: string
+          description: Market symbol, or GLOBAL for regime and sentinel transitions
+        kind:
+          type: string
+          enum: [REGIME, SENTINEL, QUALITY, REFERENCE_STATE, SOURCE, CAP, TRADABILITY, DATA_STATE]
+        from:
+          type: string
+        to:
+          type: string
+      required: [id, at, scope, kind, from, to]
+    IntelligenceChanges:
+      type: object
+      properties:
+        historyStartedAt:
+          type: [number, "null"]
+          description: Unix seconds observation began; null before the first observer pass
+        windowCovered:
+          type: boolean
+          description: True only when the requested window lies entirely inside observed history
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntelligenceChangeEvent"
+      required: [historyStartedAt, windowCovered, events]
+    AskOrderDraft:
+      type: object
+      description: The exact order ticket the question is bound to. Ask never executes anything; a draft only gives the answer its numeric context.
+      properties:
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [LONG, SHORT]
+        leverage:
+          type: number
+          exclusiveMinimum: 0
+        collateralUsd:
+          type: number
+          exclusiveMinimum: 0
+        orderType:
+          type: string
+          enum: [MARKET, LIMIT]
+        limitPrice:
+          type: number
+          exclusiveMinimum: 0
+      required: [symbol, side, leverage, collateralUsd, orderType]
+    AskRequest:
+      type: object
+      properties:
+        requestId:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Client-generated id echoed back verbatim so late answers can be discarded after the context changed
+        contextType:
+          type: string
+          enum: [MARKET, ORDER, POSITION, PORTFOLIO, REFERENCE, SCENARIO, VERIFY]
+        symbol:
+          type: string
+        question:
+          type: string
+          minLength: 1
+          maxLength: 280
+        orderDraft:
+          $ref: "#/components/schemas/AskOrderDraft"
+        positionId:
+          type: number
+        address:
+          type: string
+          description: Wallet address; required for POSITION and PORTFOLIO questions, which are refused without it
+        history:
+          type: array
+          maxItems: 6
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              text:
+                type: string
+            required: [role, text]
+      required: [requestId, contextType, question]
+    AskFactRow:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+      required: [label, value]
+    AskChangeRow:
+      type: object
+      properties:
+        kind:
+          type: string
+        from:
+          type: string
+        to:
+          type: string
+        at:
+          type: number
+      required: [kind, from, to, at]
+    AskScenarioRow:
+      type: object
+      properties:
+        movePct:
+          type: number
+        scenarioPrice:
+          type: number
+        pnlUsd:
+          type: [number, "null"]
+        equityUsd:
+          type: [number, "null"]
+        marginRemainingPct:
+          type: [number, "null"]
+        liquidated:
+          type: [boolean, "null"]
+        liqDistancePct:
+          type: [number, "null"]
+      required: [movePct, scenarioPrice, pnlUsd, equityUsd, marginRemainingPct, liquidated, liqDistancePct]
+    AskScenario:
+      type: object
+      description: Deterministic projection table. The model parses intent and explains the result; every number here is computed by the risk engine under current policy.
+      properties:
+        basisPrice:
+          type: number
+        assumption:
+          type: string
+          enum: [CURRENT_POLICY]
+          description: Projections assume today's policy and caps, stated explicitly rather than implied
+        priceOnly:
+          type: boolean
+          description: True when no position or draft was bound, so only prices are projected
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AskScenarioRow"
+      required: [basisPrice, assumption, priceOnly, rows]
+    AskComparisonRow:
+      type: object
+      properties:
+        leverage:
+          type: number
+        sizeUsd:
+          type: number
+        liquidationPrice:
+          type: number
+        liqDistancePct:
+          type: number
+        fundingPerDayUsd:
+          type: number
+          nullable: true
+          description: Funding cost per day at the rate the clearing house is charging; null when that rate could not be read
+        overCap:
+          type: boolean
+      required: [leverage, sizeUsd, liquidationPrice, liqDistancePct, fundingPerDayUsd, overCap]
+    AskComparison:
+      type: object
+      properties:
+        basisPrice:
+          type: number
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AskComparisonRow"
+      required: [basisPrice, rows]
+    AskOrderIntent:
+      type: object
+      description: A validated draft the client may apply to the order ticket. Producing this never places an order; the user still submits the ticket themselves.
+      properties:
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [LONG, SHORT]
+        leverage:
+          type: number
+        collateralUsd:
+          type: number
+        notionalUsd:
+          type: number
+          description: Collateral x leverage, computed server-side so the draft review panel renders it rather than deriving it
+        orderType:
+          type: string
+          enum: [MARKET, LIMIT]
+        limitPrice:
+          type: number
+      required: [symbol, side, leverage, collateralUsd, notionalUsd, orderType]
+    AskAnswer:
+      type: object
+      description: One answer bound to one immutable context. Facts are assembled deterministically by the server; the model only writes prose over them, and fails back to deterministic copy when its output does not validate.
+      properties:
+        requestId:
+          type: string
+        contextType:
+          type: string
+          enum: [MARKET, ORDER, POSITION, PORTFOLIO, REFERENCE, SCENARIO, VERIFY]
+        symbol:
+          type: [string, "null"]
+        intent:
+          type: string
+          enum: [FACT, EXPLAIN, COMPARE, SCENARIO, ORDER_DRAFT, POSITION, PORTFOLIO, VERIFY, UNSUPPORTED]
+        source:
+          type: string
+          enum: [MODEL, DETERMINISTIC]
+        rejectedReason:
+          type: string
+          description: Present when a model pass was attempted and replaced by deterministic copy
+        headline:
+          type: string
+        summary:
+          type: string
+        notes:
+          type: array
+          items:
+            type: string
+        facts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AskFactRow"
+        changes:
+          type: object
+          properties:
+            historyStartedAt:
+              type: [number, "null"]
+              description: Null before the observer's first pass; an empty event list never implies a quiet past
+            events:
+              type: array
+              items:
+                $ref: "#/components/schemas/AskChangeRow"
+          required: [historyStartedAt, events]
+        scenario:
+          $ref: "#/components/schemas/AskScenario"
+        comparison:
+          $ref: "#/components/schemas/AskComparison"
+        orderIntent:
+          $ref: "#/components/schemas/AskOrderIntent"
+        needsInput:
+          type: object
+          description: Present when a draft request was too ambiguous to build; the product asks instead of guessing
+          properties:
+            missing:
+              type: array
+              items:
+                type: string
+            message:
+              type: string
+          required: [missing, message]
+        actions:
+          type: array
+          items:
+            type: string
+          description: Machine codes for the follow-up chips the client may offer
+        snapshot:
+          $ref: "#/components/schemas/AnalysisSnapshot"
+        usage:
+          $ref: "#/components/schemas/IntelligenceUsage"
+        provenance:
+          type: object
+          properties:
+            model:
+              type: string
+            inputsHash:
+              type: string
+            outputHash:
+              type: string
+            contextHash:
+              type: string
+            generatedAt:
+              type: number
+            dataThrough:
+              type: number
+            askVersion:
+              type: string
+          required: [inputsHash, contextHash, generatedAt, dataThrough, askVersion]
+      required: [requestId, contextType, symbol, intent, source, headline, summary, notes, facts, actions, provenance]
+    ReleaseStamp:
+      type: object
+      properties:
+        service:
+          type: string
+          enum: [api]
+        commit:
+          type: string
+          nullable: true
+          description: >-
+            Commit the bundle was built from. null means git was unavailable at
+            build time, which is a fact to act on rather than a value to guess.
+        commitAt:
+          type: string
+          nullable: true
+          description: Commit date, ISO 8601
+        builtAt:
+          type: string
+          nullable: true
+          description: When the bundle was built, ISO 8601
+        startedAt:
+          type: string
+          description: When this process started, ISO 8601. Distinguishes a redeploy from a restart.
+        uptimeSec:
+          type: number
+        node:
+          type: string
+        runtimeMode:
+          type: string
+      required: [service, commit, commitAt, builtAt, startedAt, uptimeSec, node, runtimeMode]
+    LiquidationKeeperStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: >-
+            Configured, keyed and scheduled. NOT a claim that scanning
+            currently succeeds: read lastScanAt and consecutiveFailures for
+            that. A keeper with an empty gas tank stays enabled.
+        reason:
+          type: string
+          description: Why the keeper is not enabled, absent when it is
+        chainId:
+          type: number
+        contract:
+          type: string
+          description: Clearing house the keeper watches
+        keeper:
+          type: string
+          description: Address the keeper sends liquidations from
+        scanIntervalMs:
+          type: number
+          description: Cadence, so a reader can judge whether lastScanAt is late
+        lastScanAt:
+          type: number
+          description: Unix seconds of the last scan that completed without throwing
+        lastFailureAt:
+          type: number
+          description: Unix seconds of the last scan that failed
+        lastError:
+          type: string
+          description: Why the last scan failed, cleared by the next good scan
+        consecutiveFailures:
+          type: number
+          description: Failed scans since the last good one, 0 when the last scan worked
+        openIdsLastWindow:
+          type: array
+          items:
+            type: number
+          description: >-
+            Position ids seen OPEN in the last scanned window. The scan is a
+            bounded ring, so this is one window, never the protocol's whole
+            open set.
+        lastWindow:
+          type: object
+          description: Id range the last scan covered, from inclusive, to exclusive
+          properties:
+            from:
+              type: number
+            to:
+              type: number
+          required: [from, to]
+        lastLiquidationAt:
+          type: number
+        lastTxHash:
+          type: string
+        lastTxExplorerUrl:
+          type: string
+        liquidationsThisBoot:
+          type: number
+          description: Liquidations sent since this process started, not since genesis
+      required: [enabled, chainId, scanIntervalMs, consecutiveFailures, openIdsLastWindow, liquidationsThisBoot]
+    LimitOrderExecutorStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: >-
+            Configured, keyed and scheduled. NOT a claim that scanning
+            currently succeeds: read lastScanAt and consecutiveFailures for
+            that. An executor with an empty gas tank stays enabled.
+        reason:
+          type: string
+          description: Why the executor is not enabled, absent when it is
+        chainId:
+          type: number
+        contract:
+          type: string
+          description: Clearing house whose order book the executor watches
+        executor:
+          type: string
+          description: Address the executor sends fills and expiries from
+        scanIntervalMs:
+          type: number
+          description: Cadence, so a reader can judge whether lastScanAt is late
+        lastScanAt:
+          type: number
+          description: Unix seconds of the last scan that completed without throwing
+        lastFailureAt:
+          type: number
+          description: Unix seconds of the last scan that failed
+        lastError:
+          type: string
+          description: Why the last scan failed, cleared by the next good scan
+        consecutiveFailures:
+          type: number
+          description: Failed scans since the last good one, 0 when the last scan worked
+        restingIdsLastWindow:
+          type: array
+          items:
+            type: number
+          description: >-
+            Order ids seen RESTING in the last scanned window. The scan is a
+            bounded ring, so this is one window, never the protocol's whole
+            resting book.
+        lastWindow:
+          type: object
+          description: Id range the last scan covered, from inclusive, to exclusive
+          properties:
+            from:
+              type: number
+            to:
+              type: number
+          required: [from, to]
+        lastFillAt:
+          type: number
+        lastTxHash:
+          type: string
+          description: Last transaction this loop sent, a fill or an expiry
+        lastTxExplorerUrl:
+          type: string
+        fillsThisBoot:
+          type: number
+          description: Orders executed since this process started, not since genesis
+        expiriesThisBoot:
+          type: number
+          description: >-
+            Expired orders retired since this process started. Each one
+            returned a reservation to its owner's free balance.
+      required: [enabled, chainId, scanIntervalMs, consecutiveFailures, restingIdsLastWindow, fillsThisBoot, expiriesThisBoot]
+    AnchorStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: >-
+            Configured, authorized on chain, and scheduled. This is NOT a claim
+            that posting currently works: a poster with an empty gas tank stays
+            enabled while every post fails. Read `live` for that.
+        live:
+          type: boolean
+          description: >-
+            A transaction was actually accepted within the liveness window (two
+            posting intervals plus a confirmation allowance). Recomputed from
+            the age of the last accepted post on every read, so it expires by
+            itself when posting stops. This is the only field a surface may
+            render as the words "anchoring live".
+        stalenessSec:
+          type: number
+          description: Seconds since the last accepted post, absent when nothing has ever been anchored
+        reason:
+          type: string
+        chainId:
+          type: number
+        rpcUrl:
+          type: string
+        contract:
+          type: string
+        poster:
+          type: string
+        lastTxHash:
+          type: string
+        lastTxExplorerUrl:
+          type: string
+        lastAnchoredAt:
+          type: number
+        anchoredThisBoot:
+          type: number
+        oracleVersion:
+          type: string
+          enum: ["1", "2", unresolved]
+          description: >-
+            Active anchor report/signature generation. Unresolved means startup
+            has not yet proved which trust model the configured contract uses.
+        signer:
+          type: string
+          description: Legacy V1 local report signer. Absent for V2.
+        signerMode:
+          type: string
+          enum: [persistent, ephemeral]
+          description: Legacy V1 signer persistence. Absent for V2.
+        onChainSigner:
+          type: string
+          description: Signer address read from the anchor contract itself, the trust root browser verification compares against
+        localSigner:
+          type: string
+          description: The address this process signs reports with
+        signerAuthorized:
+          type: boolean
+          description: >-
+            Whether the local signer is the signer the contract accepts. Absent
+            means the chain read has not succeeded, so authorization is unproven
+            rather than false.
+        lastAttemptAt:
+          type: number
+          description: Unix seconds of the last posting attempt, successful or not
+        lastFailureAt:
+          type: number
+        lastFailureKind:
+          type: string
+          enum: [FUNDS, NONCE, REVERT, RPC, SIGNING, OTHER]
+          description: >-
+            What kind of failure the last one was, in the terms an operator acts
+            on. FUNDS means top up the poster, REVERT means the chain rejected
+            the batch, RPC means nothing was decided.
+        lastFailureMessage:
+          type: string
+          description: Truncated and redacted failure text, never carrying payload or key material
+        consecutiveFailures:
+          type: number
+          description: Reset by a success; the historical detail stays in the lastFailure fields
+        skippedNotNewer:
+          type: number
+          description: >-
+            Reports not posted because the chain already held that timestamp.
+            This is duplicate-post prevention working, not an error.
+        posterBalanceOkb:
+          type: string
+          description: Poster gas balance, refreshed at boot and whenever a post fails on funds
+        totalAnchoredOnChain:
+          type: number
+          description: The contract's own lifetime counter, independent of anything this process remembers
+        threshold:
+          type: number
+          description: V2 signature threshold read from the deployed anchor
+        signerCount:
+          type: number
+          description: V2 approved signer count read from the deployed anchor
+        signers:
+          type: array
+          description: V2 approved signer addresses in the exact order returned by the contract
+          items:
+            type: string
+        signerSetHash:
+          type: string
+          description: V2 immutable signer-set identity read from the deployed anchor
+        quorumAvailable:
+          type: number
+          description: V2 signatures available to this process on the latest attempted report
+        quorumSource:
+          type: string
+          enum: [cosigners, rehearsal, testnet-local, none]
+          description: V2 signature source; testnet-local is accepted only on chain 1952
+        cosignerCount:
+          type: number
+          description: Number of configured independent HTTPS co-signers
+        chainTimeSec:
+          type: number
+          description: Latest chain timestamp used by the V2 poster's validation clock
+        domainName:
+          type: string
+        domainVersion:
+          type: string
+        explorerContractUrl:
+          type: string
+      required:
+        [
+          enabled,
+          live,
+          chainId,
+          rpcUrl,
+          anchoredThisBoot,
+          consecutiveFailures,
+          skippedNotNewer,
+          oracleVersion,
+        ]

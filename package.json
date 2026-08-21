@@ -1,0 +1,30 @@
+{
+  "name": "midnat",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MIDNAT: always-on synthetic equity perpetuals on X Layer, with a verifiable reference price layer and bounded intelligence.",
+  "packageManager": "pnpm@10.26.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./apps/**\" --filter \"./services/**\" --if-present run typecheck",
+    "guard": "pnpm --filter @midnat/api run guard",
+    "brand:check": "node scripts/brand-contract/check.mjs",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm run typecheck && pnpm run guard && pnpm run brand:check && pnpm -r --if-present run build",
+    "contracts:build": "pnpm --filter @midnat/contracts run forge:build",
+    "contracts:test": "pnpm --filter @midnat/contracts run forge:test"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "tmp": "^0.2.6"
+    }
+  }
+}

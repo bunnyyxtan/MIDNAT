@@ -1,0 +1,345 @@
+{
+  "status": "complete",
+  "chainId": 1952,
+  "rpcUrl": "https://testrpc.xlayer.tech/terigon",
+  "startedAt": "2026-08-20T22:48:17.368Z",
+  "completedAt": "2026-08-20T22:50:37.277Z",
+  "deployer": "0x034fb31F3FC6B2aC5aF977D407B3ba390D04B3F0",
+  "local": false,
+  "collateral": {
+    "address": "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c",
+    "symbol": "USD₮0",
+    "name": "USD₮0",
+    "decimals": 6,
+    "mock": false
+  },
+  "contracts": {
+    "oracleAnchor": {
+      "address": "0x0203EcEFD4ece8458C95b76ECf334ba8675dc6E1",
+      "reused": true,
+      "deploymentBlock": 38803531,
+      "txHash": null,
+      "constructorArgs": null,
+      "version": "v2",
+      "signer": null,
+      "signerSetHash": "0x7a43e52d79c77301991d37717d68cea78ae4852eaaf7fe7ae2f1c6d7d43212a7",
+      "threshold": 2,
+      "signers": [
+        "0x8b46293B513C46fcC0AC7fc9A6D52Ce2642B3b33",
+        "0xd40196c1b4AC8BD14A00c685E00c9A7B63e62d55",
+        "0xFEBf78b068153c0cc736124B54DCd2a2A5918352"
+      ],
+      "runtimeCodeHash": "0x082577bcef093fd4f183db652ceeeb4fe91922f90790503ce40f3bcb00409593",
+      "runtimeCodeBytes": 3668,
+      "compilerVersion": "0.8.26+commit.8a97fa7a"
+    },
+    "vault": {
+      "address": "0x02ee6eB874CD8bE5526b7F96e5d5220b807a9Ad9",
+      "deploymentBlock": 38807273,
+      "txHash": "0xeebbd68190d5eb086791b9b8e7d67b81120aae84969b0120a6e140a6a6f16f89",
+      "constructorArgs": [
+        "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c"
+      ],
+      "runtimeCodeHash": "0x43aa9f9828b18f1ab4d5b4fc941000e6c3abe0f697928f03818b5ee259bd410c",
+      "runtimeCodeBytes": 6364,
+      "compilerVersion": "0.8.26+commit.8a97fa7a"
+    },
+    "insuranceFund": {
+      "address": "0xA41Bd56c0215459A1C1aBe89301E9E6121762790",
+      "deploymentBlock": 38807280,
+      "txHash": "0xa4332a3260416d0ab423bcedcc2a9482717bcdb9724b076ea05cc0ba28ac11fb",
+      "constructorArgs": [
+        "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c"
+      ],
+      "runtimeCodeHash": "0xf44865ba67a437d423e73a0dac2015284f96169705576761ce4b9b8a6faf26ce",
+      "runtimeCodeBytes": 4134,
+      "compilerVersion": "0.8.26+commit.8a97fa7a"
+    },
+    "reviewGate": {
+      "address": "0xe395FA0B1991Aaa26692019E01D0348dC229f971",
+      "deploymentBlock": 38807290,
+      "txHash": "0xfc91cd699e3153a253599fe2603d5e58018f4e1d9d24a21b5ab4d3c4e5421fbc",
+      "constructorArgs": [
+        "0x000000000000000000000000000000000000dEaD"
+      ],
+      "reviewer": "0x000000000000000000000000000000000000dEaD",
+      "createdByClearingHouse": true,
+      "runtimeCodeHash": "0xa898f11081120a65f71b944ffa8729cefce4550a7c5c823593dbb57c90993f02",
+      "runtimeCodeBytes": 414,
+      "compilerVersion": "0.8.26+commit.8a97fa7a"
+    },
+    "clearingHouse": {
+      "address": "0x4A5924E04f0F6256f61C9d64b6d4A938a1D5262E",
+      "deploymentBlock": 38807290,
+      "txHash": "0xfc91cd699e3153a253599fe2603d5e58018f4e1d9d24a21b5ab4d3c4e5421fbc",
+      "constructorArgs": [
+        "0x9e29b3aada05bf2d2c827af80bd28dc0b9b4fb0c",
+        "0x0203EcEFD4ece8458C95b76ECf334ba8675dc6E1",
+        "0x02ee6eB874CD8bE5526b7F96e5d5220b807a9Ad9",
+        "0xA41Bd56c0215459A1C1aBe89301E9E6121762790",
+        "0x000000000000000000000000000000000000dEaD",
+        "0x21a07511790f80998490eb1c90e7849640a57aa9",
+        "0xdc827173058d4b632569663d064a0d79fbf9fe7b",
+        8000,
+        "1000000",
+        "1000000",
+        "0x519e4fbeacf923430a51459c6d1fa9a057165dd3"
+      ],
+      "runtimeCodeHash": "0xf074183839204461862be477707a3e695ed8cb1d54c596d624af55fa2e2937cb",
+      "runtimeCodeBytes": 24286,
+      "compilerVersion": "0.8.26+commit.8a97fa7a"
+    }
+  },
+  "pending": null,
+  "wired": true,
+  "roles": {
+    "owner": "0x034fb31F3FC6B2aC5aF977D407B3ba390D04B3F0",
+    "pendingOwner": "0x519E4FBEaCF923430A51459c6d1FA9a057165dD3",
+    "riskKeeper": "0x21A07511790f80998490Eb1c90E7849640a57aa9",
+    "fundingKeeper": "0xDC827173058D4b632569663D064a0d79fbF9fE7B",
+    "oracleSigner": null,
+    "oracleSignerSet": [
+      "0x8b46293B513C46fcC0AC7fc9A6D52Ce2642B3b33",
+      "0xd40196c1b4AC8BD14A00c685E00c9A7B63e62d55",
+      "0xFEBf78b068153c0cc736124B54DCd2a2A5918352"
+    ],
+    "launchAuthority": "0x519e4fbeacf923430a51459c6d1fa9a057165dd3",
+    "reviewAuthority": "0x000000000000000000000000000000000000dEaD"
+  },
+  "launch": {
+    "enabledAtDeployment": false,
+    "authority": "0x519e4fbeacf923430a51459c6d1fa9a057165dd3",
+    "enabled": false,
+    "reviewDigest": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "globals": {
+    "globalOiFactorBps": 8000,
+    "minCollateralE6": "1000000",
+    "minSizeE6": "1000000"
+  },
+  "markets": [
+    {
+      "symbol": "AAPL",
+      "symbolKey": "0x3a54a9a690616fbc26cfc409bf11f89d51f1d57a4ab2791fb86026cee74ed2f3",
+      "tier": "STANDARD",
+      "params": {
+        "maxLeverageX": 25,
+        "maintenanceMarginBps": 100,
+        "openFeeBps": 8,
+        "closeFeeBps": 8,
+        "liqFeeBps": 20,
+        "baseSpreadBps": 2,
+        "impactScaleBps": 50,
+        "impactMaxBps": 25,
+        "marketOiFactorBps": 4000,
+        "sideOiFactorBps": 6000,
+        "maxConfidenceBps": 500,
+        "maxPriceAgeSec": 120,
+        "stressMoveBps": 3000,
+        "stressFundingBps": 100
+      },
+      "txHash": "0xbc80c1318a07c5249f5cbb53e2a16ebdb1507d11bc59f4d1ac29e1bed5256840",
+      "block": 38807358
+    },
+    {
+      "symbol": "GOOGL",
+      "symbolKey": "0x5480d4740314d9a5fa65eac6dab758c3c95d65be45311b45c3551575d760e7d8",
+      "tier": "STANDARD",
+      "params": {
+        "maxLeverageX": 25,
+        "maintenanceMarginBps": 100,
+        "openFeeBps": 8,
+        "closeFeeBps": 8,
+        "liqFeeBps": 20,
+        "baseSpreadBps": 2,
+        "impactScaleBps": 50,
+        "impactMaxBps": 25,
+        "marketOiFactorBps": 4000,
+        "sideOiFactorBps": 6000,
+        "maxConfidenceBps": 500,
+        "maxPriceAgeSec": 120,
+        "stressMoveBps": 3000,
+        "stressFundingBps": 100
+      },
+      "txHash": "0xee235ddccba4f53863b511b74e0d00a88883e631282103b81de0da64bec99b70",
+      "block": 38807363
+    },
+    {
+      "symbol": "NVDA",
+      "symbolKey": "0xe108948b9667048232851f26a1427d3a908b22da622562906ca50ea536c2ecfb",
+      "tier": "ELEVATED",
+      "params": {
+        "maxLeverageX": 20,
+        "maintenanceMarginBps": 125,
+        "openFeeBps": 10,
+        "closeFeeBps": 10,
+        "liqFeeBps": 25,
+        "baseSpreadBps": 3,
+        "impactScaleBps": 70,
+        "impactMaxBps": 30,
+        "marketOiFactorBps": 3000,
+        "sideOiFactorBps": 6000,
+        "maxConfidenceBps": 400,
+        "maxPriceAgeSec": 120,
+        "stressMoveBps": 4000,
+        "stressFundingBps": 150
+      },
+      "txHash": "0xe71ea8ede778d12e397df5ae339f3b011bb96ddda754f991bcdacbc3e98b9f7f",
+      "block": 38807369
+    },
+    {
+      "symbol": "TSLA",
+      "symbolKey": "0x0a8f1f385fed9c77a2e0daa363ccc865e971bdbe4458bb570cc0acb068d7c0f2",
+      "tier": "ELEVATED",
+      "params": {
+        "maxLeverageX": 20,
+        "maintenanceMarginBps": 125,
+        "openFeeBps": 10,
+        "closeFeeBps": 10,
+        "liqFeeBps": 25,
+        "baseSpreadBps": 3,
+        "impactScaleBps": 70,
+        "impactMaxBps": 30,
+        "marketOiFactorBps": 3000,
+        "sideOiFactorBps": 6000,
+        "maxConfidenceBps": 400,
+        "maxPriceAgeSec": 120,
+        "stressMoveBps": 4000,
+        "stressFundingBps": 150
+      },
+      "txHash": "0x9e0e6a1b203d529e2c9fd2b2a306ac4d3d09e4e9d28ae5df310d7d29c7799c1c",
+      "block": 38807374
+    },
+    {
+      "symbol": "HOOD",
+      "symbolKey": "0xc72abec7fca8547f25e527c4454eab0d797478d853b33356c73f6bfa685a411c",
+      "tier": "HIGH",
+      "params": {
+        "maxLeverageX": 15,
+        "maintenanceMarginBps": 150,
+        "openFeeBps": 12,
+        "closeFeeBps": 12,
+        "liqFeeBps": 30,
+        "baseSpreadBps": 5,
+        "impactScaleBps": 100,
+        "impactMaxBps": 40,
+        "marketOiFactorBps": 2000,
+        "sideOiFactorBps": 6000,
+        "maxConfidenceBps": 300,
+        "maxPriceAgeSec": 120,
+        "stressMoveBps": 5000,
+        "stressFundingBps": 200
+      },
+      "txHash": "0x61e6ca76578bc1e6182dc4ac55c7bd649e3506d4679759afdccb6b0d73bf52f2",
+      "block": 38807379
+    }
+  ],
+  "gas": {
+    "totalGasUsed": "9247434",
+    "gasPriceWei": "20000001",
+    "estimatedCostWei": "184948689247434",
+    "estimatedCost": "0.000184948689247434"
+  },
+  "receipts": [
+    {
+      "step": "deploy MidnatVault",
+      "txHash": "0xeebbd68190d5eb086791b9b8e7d67b81120aae84969b0120a6e140a6a6f16f89",
+      "block": 38807273,
+      "gasUsed": "1554510"
+    },
+    {
+      "step": "deploy MidnatInsuranceFund",
+      "txHash": "0xa4332a3260416d0ab423bcedcc2a9482717bcdb9724b076ea05cc0ba28ac11fb",
+      "block": 38807280,
+      "gasUsed": "1010414"
+    },
+    {
+      "step": "deploy MidnatClearingHouse",
+      "txHash": "0xfc91cd699e3153a253599fe2603d5e58018f4e1d9d24a21b5ab4d3c4e5421fbc",
+      "block": 38807290,
+      "gasUsed": "5684025"
+    },
+    {
+      "step": "wireClearingHouse",
+      "txHash": "0xa513471d817b439ba9243421731d380fb8679499c5021eb9a6ae319319a9fce1",
+      "block": 38807308,
+      "gasUsed": "47419"
+    },
+    {
+      "step": "wireInsuranceFund",
+      "txHash": "0xc2df8910644fafd1931078c2e584bc245a83bd1dab50058e2258e83fa3d7efea",
+      "block": 38807318,
+      "gasUsed": "47264"
+    },
+    {
+      "step": "wireInsuranceVault",
+      "txHash": "0x5961c6bac59d7f0b09a3ba533d57247afd0aa699a75ab336d42917257a36c6cb",
+      "block": 38807327,
+      "gasUsed": "47330"
+    },
+    {
+      "step": "listMarket AAPL",
+      "txHash": "0xbc80c1318a07c5249f5cbb53e2a16ebdb1507d11bc59f4d1ac29e1bed5256840",
+      "block": 38807358,
+      "gasUsed": "164873"
+    },
+    {
+      "step": "listMarket GOOGL",
+      "txHash": "0xee235ddccba4f53863b511b74e0d00a88883e631282103b81de0da64bec99b70",
+      "block": 38807363,
+      "gasUsed": "147785"
+    },
+    {
+      "step": "listMarket NVDA",
+      "txHash": "0xe71ea8ede778d12e397df5ae339f3b011bb96ddda754f991bcdacbc3e98b9f7f",
+      "block": 38807369,
+      "gasUsed": "147773"
+    },
+    {
+      "step": "listMarket TSLA",
+      "txHash": "0x9e0e6a1b203d529e2c9fd2b2a306ac4d3d09e4e9d28ae5df310d7d29c7799c1c",
+      "block": 38807374,
+      "gasUsed": "147773"
+    },
+    {
+      "step": "listMarket HOOD",
+      "txHash": "0x61e6ca76578bc1e6182dc4ac55c7bd649e3506d4679759afdccb6b0d73bf52f2",
+      "block": 38807379,
+      "gasUsed": "147773"
+    },
+    {
+      "step": "transfer clearing ownership",
+      "txHash": "0xde6b4e85729347baccf053ad9117ee18c0395fe07c2025197f02c290440cd4da",
+      "block": 38807385,
+      "gasUsed": "49255"
+    },
+    {
+      "step": "renounce vault setup ownership",
+      "txHash": "0xdd5a617adaf2ab05c318c5c32ac59a3e7805d0c609b92799e404e39ae747bf8a",
+      "block": 38807390,
+      "gasUsed": "25721"
+    },
+    {
+      "step": "renounce insurance setup ownership",
+      "txHash": "0x2dda8e691e29d0884d42e700a26a3f95b617b2320d105eec7f8e2c62b6d709b3",
+      "block": 38807396,
+      "gasUsed": "25519"
+    }
+  ],
+  "compilerProfile": {
+    "solcVersion": "0.8.26+commit.8a97fa7a",
+    "optimizer": {
+      "enabled": true,
+      "runs": 1
+    },
+    "viaIR": true,
+    "evmVersion": "cancun"
+  },
+  "reviewAuthorization": {
+    "gate": "0xe395FA0B1991Aaa26692019E01D0348dC229f971",
+    "reviewer": "0x000000000000000000000000000000000000dEaD",
+    "mode": "burn-locked",
+    "approvedDigest": null
+  },
+  "operations": []
+}

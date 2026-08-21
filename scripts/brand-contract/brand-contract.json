@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "sourceRoots": [
+    {
+      "path": "sites/midnat-site",
+      "entries": ["index.html", "src"]
+    },
+    {
+      "path": "apps/terminal",
+      "entries": ["index.html", "src"]
+    },
+    {
+      "path": "services/api",
+      "entries": ["src"]
+    },
+    {
+      "path": "artifacts/launch-film",
+      "entries": ["index.html", "src"]
+    },
+    {
+      "path": "apps/web",
+      "entries": ["index.html", "src"]
+    },
+    {
+      "path": "apps/terminal",
+      "entries": ["index.html", "src"]
+    },
+    {
+      "path": "services/api",
+      "entries": ["src"]
+    }
+  ],
+  "ignoredDirectoryNames": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "out",
+    "cache",
+    ".git"
+  ],
+  "chromePathPrefixes": [
+    "sites/midnat-site/src/components/public/PublicFooter.tsx",
+    "sites/midnat-site/src/components/public/PublicNav.tsx",
+    "apps/web/src/components/public/PublicFooter.tsx",
+    "apps/web/src/components/public/PublicNav.tsx"
+  ],
+  "contractMirrors": [
+    "MIDNAT-BRAND.md",
+    "sites/midnat-site/BRAND.md",
+    "apps/web/BRAND.md"
+  ],
+  "allowBlock": {
+    "start": "brand-contract: allow-invalid-name:start",
+    "end": "brand-contract: allow-invalid-name:end"
+  }
+}

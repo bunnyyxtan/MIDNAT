@@ -1,0 +1,25 @@
+{
+  "name": "@midnat/protocol-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The one client-side implementation of the deployed Midnat protocol: deployment registry, generated ABIs, chain reads, contract-parity pretrade checks, and the single write boundary. The trading app, ops scripts and live-fire all drive the protocol through this package and nothing else.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen:abi": "node scripts/gen-abi.mjs",
+    "verify:release-selector": "node scripts/verify-release-selector.mjs",
+    "typecheck": "pnpm run verify:release-selector && tsc --noEmit",
+    "test": "pnpm run verify:release-selector && vitest run"
+  },
+  "dependencies": {
+    "@midnat/contracts": "workspace:*",
+    "@midnat/protocol-math": "workspace:*",
+    "viem": "^2.55.16"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "^3.2.4"
+  }
+}

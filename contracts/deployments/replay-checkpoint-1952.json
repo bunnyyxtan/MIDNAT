@@ -1,0 +1,13 @@
+{
+  "chainId": 1952,
+  "from": 38847789,
+  "lastVerifiedBlock": 38848030,
+  "lastVerifiedBlockHash": "0x9ddc7c82767b101b7e1a52f91c0fa081eedd280e7c0a71e63a8f58ae2cdce684",
+  "counts": {
+    "OwnershipTransferred": 3,
+    "ClearingHouseWired": 1,
+    "MarketListed": 5,
+    "OwnershipTransferStarted": 1
+  },
+  "updatedAt": "2026-08-21T10:07:49.519Z"
+}

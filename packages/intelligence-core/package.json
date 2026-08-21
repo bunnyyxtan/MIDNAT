@@ -1,0 +1,25 @@
+{
+  "name": "@midnat/intelligence-core",
+  "version": "0.1.0",
+  "description": "Runnable public MIDNAT Intelligence boundary: facts, optional model gateway, guardrails, freshness, fallback, and provenance.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "dist",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "build": "tsc --build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.10"
+  }
+}

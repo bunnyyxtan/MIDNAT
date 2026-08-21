@@ -1,0 +1,19 @@
+# Midnat protocol Foundry config.
+# solc 0.8.26 + optimizer 1 + cancun is the reviewed production profile for
+# the launch-locked V2 deployment. The low run count deliberately optimizes
+# deployment size: the clearing house is deployed once, while the alternative
+# 200-run profile exceeds EIP-170 after the insurance/stress hardening.
+# Any deployed bytecode is still verified against this exact compiler profile.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+cache_path = "cache"
+libs = ["lib", "node_modules"]
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 1
+via_ir = true
+evm_version = "cancun"
+fuzz = { runs = 512 }
+invariant = { runs = 192, depth = 64, fail_on_revert = false }
