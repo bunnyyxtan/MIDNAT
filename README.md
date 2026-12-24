@@ -2,6 +2,11 @@
 
 **AI-assisted synthetic-equity perpetuals, live on X Layer Testnet.**
 
+> **Status: no longer maintained.** This repository is kept as a UI/UX and
+> product design showcase. The code is not updated, and the testnet contracts,
+> hosted services and links below may stop working at any time. Please don't
+> rely on it for trading or as a production reference.
+
 [Website](https://midnat.xyz) ·
 [Trading terminal](https://app.midnat.xyz) ·
 [Deployment record](deployments/xlayer-testnet/DEPLOYMENT-RECORD.md) ·
